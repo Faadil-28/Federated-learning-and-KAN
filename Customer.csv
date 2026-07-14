@@ -1,0 +1,134 @@
+Customer Name,Home Bank,Email,Age,Credit Limit,Evaluating Model,Is Global,Eligibility,Risk Score (%),Risk Level,Confidence (%)
+John Smith,Bank A,john.smith@email.com,35,50000,Bank A,False,Eligible,20.61,Low Risk,58.78
+John Smith,Bank A,john.smith@email.com,35,50000,Bank B,False,Eligible,24.61,Low Risk,50.77
+John Smith,Bank A,john.smith@email.com,35,50000,Bank C,False,Eligible,20.54,Low Risk,58.92
+John Smith,Bank A,john.smith@email.com,35,50000,Bank D,False,Eligible,21.4,Low Risk,57.2
+John Smith,Bank A,john.smith@email.com,35,50000,Bank E,False,Eligible,19.14,Low Risk,61.72
+John Smith,Bank A,john.smith@email.com,35,50000,GLOBAL (FedAvg MLP),True,Eligible,20.91,Low Risk,58.17
+John Smith,Bank A,john.smith@email.com,35,50000,GLOBAL (FedAvg KAN),True,Eligible,3.45,Low Risk,93.11
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,Bank A,False,Eligible,18.12,Low Risk,63.76
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,Bank B,False,Eligible,20.54,Low Risk,58.91
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,Bank C,False,Eligible,18.04,Low Risk,63.92
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,Bank D,False,Eligible,17.13,Low Risk,65.74
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,Bank E,False,Eligible,16.9,Low Risk,66.19
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,GLOBAL (FedAvg MLP),True,Eligible,17.98,Low Risk,64.04
+Sarah Johnson,Bank A,sarah.j@email.com,42,75000,GLOBAL (FedAvg KAN),True,Eligible,5.84,Low Risk,88.32
+Michael Brown,Bank A,michael.b@email.com,38,100000,Bank A,False,Not Eligible,55.61,Medium Risk,11.23
+Michael Brown,Bank A,michael.b@email.com,38,100000,Bank B,False,Not Eligible,58.14,Medium Risk,16.27
+Michael Brown,Bank A,michael.b@email.com,38,100000,Bank C,False,Not Eligible,60.47,Medium Risk,20.94
+Michael Brown,Bank A,michael.b@email.com,38,100000,Bank D,False,Not Eligible,62.89,Medium Risk,25.78
+Michael Brown,Bank A,michael.b@email.com,38,100000,Bank E,False,Not Eligible,63.75,Medium Risk,27.51
+Michael Brown,Bank A,michael.b@email.com,38,100000,GLOBAL (FedAvg MLP),True,Not Eligible,59.54,Medium Risk,19.08
+Michael Brown,Bank A,michael.b@email.com,38,100000,GLOBAL (FedAvg KAN),True,Not Eligible,67.26,High Risk,34.52
+Emily Davis,Bank A,emily.d@email.com,31,60000,Bank A,False,Eligible,13.74,Low Risk,72.52
+Emily Davis,Bank A,emily.d@email.com,31,60000,Bank B,False,Eligible,15.9,Low Risk,68.19
+Emily Davis,Bank A,emily.d@email.com,31,60000,Bank C,False,Eligible,11.87,Low Risk,76.25
+Emily Davis,Bank A,emily.d@email.com,31,60000,Bank D,False,Eligible,13.34,Low Risk,73.31
+Emily Davis,Bank A,emily.d@email.com,31,60000,Bank E,False,Eligible,10.48,Low Risk,79.04
+Emily Davis,Bank A,emily.d@email.com,31,60000,GLOBAL (FedAvg MLP),True,Eligible,13.05,Low Risk,73.91
+Emily Davis,Bank A,emily.d@email.com,31,60000,GLOBAL (FedAvg KAN),True,Eligible,5.79,Low Risk,88.41
+David Wilson,Bank A,david.w@email.com,45,80000,Bank A,False,Eligible,22.57,Low Risk,54.85
+David Wilson,Bank A,david.w@email.com,45,80000,Bank B,False,Eligible,24.44,Low Risk,51.13
+David Wilson,Bank A,david.w@email.com,45,80000,Bank C,False,Eligible,21.33,Low Risk,57.35
+David Wilson,Bank A,david.w@email.com,45,80000,Bank D,False,Eligible,22.32,Low Risk,55.36
+David Wilson,Bank A,david.w@email.com,45,80000,Bank E,False,Eligible,24.13,Low Risk,51.74
+David Wilson,Bank A,david.w@email.com,45,80000,GLOBAL (FedAvg MLP),True,Eligible,22.63,Low Risk,54.73
+David Wilson,Bank A,david.w@email.com,45,80000,GLOBAL (FedAvg KAN),True,Eligible,1.92,Low Risk,96.15
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,Bank A,False,Not Eligible,61.02,Medium Risk,22.04
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,Bank B,False,Not Eligible,64.53,Medium Risk,29.05
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,Bank C,False,Not Eligible,67.84,High Risk,35.68
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,Bank D,False,Not Eligible,72.25,High Risk,44.49
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,Bank E,False,Not Eligible,71.81,High Risk,43.62
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,GLOBAL (FedAvg MLP),True,Not Eligible,66.86,High Risk,33.71
+Jessica Martinez,Bank A,jessica.m@email.com,28,70000,GLOBAL (FedAvg KAN),True,Not Eligible,76.33,High Risk,52.67
+Robert Anderson,Bank A,robert.a@email.com,50,90000,Bank A,False,Eligible,15.28,Low Risk,69.43
+Robert Anderson,Bank A,robert.a@email.com,50,90000,Bank B,False,Eligible,16.84,Low Risk,66.31
+Robert Anderson,Bank A,robert.a@email.com,50,90000,Bank C,False,Eligible,15.74,Low Risk,68.51
+Robert Anderson,Bank A,robert.a@email.com,50,90000,Bank D,False,Eligible,14.61,Low Risk,70.78
+Robert Anderson,Bank A,robert.a@email.com,50,90000,Bank E,False,Eligible,18.2,Low Risk,63.6
+Robert Anderson,Bank A,robert.a@email.com,50,90000,GLOBAL (FedAvg MLP),True,Eligible,15.96,Low Risk,68.07
+Robert Anderson,Bank A,robert.a@email.com,50,90000,GLOBAL (FedAvg KAN),True,Eligible,10.2,Low Risk,79.6
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,Bank A,False,Eligible,21.59,Low Risk,56.81
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,Bank B,False,Eligible,24.79,Low Risk,50.43
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,Bank C,False,Eligible,20.41,Low Risk,59.18
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,Bank D,False,Eligible,20.56,Low Risk,58.88
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,Bank E,False,Eligible,17.38,Low Risk,65.24
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,GLOBAL (FedAvg MLP),True,Eligible,20.59,Low Risk,58.82
+Amanda Taylor,Bank A,amanda.t@email.com,33,55000,GLOBAL (FedAvg KAN),True,Eligible,2.65,Low Risk,94.7
+Alice Johnson,Bank B,alice.j@email.com,29,45000,Bank A,False,Eligible,12.33,Low Risk,75.34
+Alice Johnson,Bank B,alice.j@email.com,29,45000,Bank B,False,Eligible,16.61,Low Risk,66.79
+Alice Johnson,Bank B,alice.j@email.com,29,45000,Bank C,False,Eligible,11.9,Low Risk,76.2
+Alice Johnson,Bank B,alice.j@email.com,29,45000,Bank D,False,Eligible,12.99,Low Risk,74.02
+Alice Johnson,Bank B,alice.j@email.com,29,45000,Bank E,False,Eligible,9.7,Low Risk,80.6
+Alice Johnson,Bank B,alice.j@email.com,29,45000,GLOBAL (FedAvg MLP),True,Eligible,12.82,Low Risk,74.37
+Alice Johnson,Bank B,alice.j@email.com,29,45000,GLOBAL (FedAvg KAN),True,Eligible,12.44,Low Risk,75.11
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,Bank A,False,Eligible,13.79,Low Risk,72.42
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,Bank B,False,Eligible,16.3,Low Risk,67.41
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,Bank C,False,Eligible,13.55,Low Risk,72.91
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,Bank D,False,Eligible,12.54,Low Risk,74.93
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,Bank E,False,Eligible,14.59,Low Risk,70.83
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,GLOBAL (FedAvg MLP),True,Eligible,13.9,Low Risk,72.2
+Thomas Wright,Bank B,thomas.w@email.com,48,95000,GLOBAL (FedAvg KAN),True,Eligible,8.0,Low Risk,84.0
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,Bank A,False,Eligible,32.92,Low Risk,34.17
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,Bank B,False,Eligible,35.9,Medium Risk,28.21
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,Bank C,False,Eligible,31.47,Low Risk,37.06
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,Bank D,False,Eligible,42.1,Medium Risk,15.8
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,Bank E,False,Eligible,33.16,Medium Risk,33.67
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,GLOBAL (FedAvg MLP),True,Eligible,34.09,Medium Risk,31.81
+Victoria Lopez,Bank B,victoria.l@email.com,36,65000,GLOBAL (FedAvg KAN),True,Eligible,22.16,Low Risk,55.69
+Charles Lee,Bank B,charles.l@email.com,55,110000,Bank A,False,Eligible,13.4,Low Risk,73.21
+Charles Lee,Bank B,charles.l@email.com,55,110000,Bank B,False,Eligible,14.94,Low Risk,70.11
+Charles Lee,Bank B,charles.l@email.com,55,110000,Bank C,False,Eligible,13.69,Low Risk,72.61
+Charles Lee,Bank B,charles.l@email.com,55,110000,Bank D,False,Eligible,11.95,Low Risk,76.1
+Charles Lee,Bank B,charles.l@email.com,55,110000,Bank E,False,Eligible,16.21,Low Risk,67.58
+Charles Lee,Bank B,charles.l@email.com,55,110000,GLOBAL (FedAvg MLP),True,Eligible,13.9,Low Risk,72.2
+Charles Lee,Bank B,charles.l@email.com,55,110000,GLOBAL (FedAvg KAN),True,Eligible,14.28,Low Risk,71.43
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,Bank A,False,Eligible,23.14,Low Risk,53.71
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,Bank B,False,Eligible,25.77,Low Risk,48.45
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,Bank C,False,Eligible,22.23,Low Risk,55.53
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,Bank D,False,Eligible,22.06,Low Risk,55.88
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,Bank E,False,Eligible,19.64,Low Risk,60.73
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,GLOBAL (FedAvg MLP),True,Eligible,22.23,Low Risk,55.53
+Margaret Clark,Bank B,margaret.c@email.com,40,72000,GLOBAL (FedAvg KAN),True,Eligible,3.65,Low Risk,92.7
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,Bank A,False,Eligible,14.43,Low Risk,71.13
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,Bank B,False,Eligible,16.25,Low Risk,67.49
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,Bank C,False,Eligible,13.09,Low Risk,73.82
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,Bank D,False,Eligible,14.09,Low Risk,71.81
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,Bank E,False,Eligible,13.64,Low Risk,72.72
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,GLOBAL (FedAvg MLP),True,Eligible,14.05,Low Risk,71.9
+Patricia Wilson,Bank C,patricia.w@email.com,44,85000,GLOBAL (FedAvg KAN),True,Eligible,4.22,Low Risk,91.56
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,Bank A,False,Eligible,20.77,Low Risk,58.46
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,Bank B,False,Eligible,25.56,Low Risk,48.88
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,Bank C,False,Eligible,21.53,Low Risk,56.94
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,Bank D,False,Eligible,21.66,Low Risk,56.68
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,Bank E,False,Eligible,20.52,Low Risk,58.96
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,GLOBAL (FedAvg MLP),True,Eligible,21.79,Low Risk,56.42
+Kenneth Garcia,Bank C,kenneth.g@email.com,41,75000,GLOBAL (FedAvg KAN),True,Eligible,0.64,Low Risk,98.71
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,Bank A,False,Eligible,22.88,Low Risk,54.23
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,Bank B,False,Eligible,26.37,Low Risk,47.27
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,Bank C,False,Eligible,22.6,Low Risk,54.8
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,Bank D,False,Eligible,20.74,Low Risk,58.51
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,Bank E,False,Eligible,19.99,Low Risk,60.02
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,GLOBAL (FedAvg MLP),True,Eligible,22.92,Low Risk,54.17
+Daniel Rodriguez,Bank D,daniel.r@email.com,32,55000,GLOBAL (FedAvg KAN),True,Eligible,3.54,Low Risk,92.92
+Laura Martinez,Bank D,laura.m@email.com,37,68000,Bank A,False,Eligible,14.49,Low Risk,71.01
+Laura Martinez,Bank D,laura.m@email.com,37,68000,Bank B,False,Eligible,17.41,Low Risk,65.17
+Laura Martinez,Bank D,laura.m@email.com,37,68000,Bank C,False,Eligible,13.57,Low Risk,72.86
+Laura Martinez,Bank D,laura.m@email.com,37,68000,Bank D,False,Eligible,14.16,Low Risk,71.67
+Laura Martinez,Bank D,laura.m@email.com,37,68000,Bank E,False,Eligible,14.06,Low Risk,71.89
+Laura Martinez,Bank D,laura.m@email.com,37,68000,GLOBAL (FedAvg MLP),True,Eligible,14.66,Low Risk,70.68
+Laura Martinez,Bank D,laura.m@email.com,37,68000,GLOBAL (FedAvg KAN),True,Eligible,3.4,Low Risk,93.21
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,Bank A,False,Eligible,11.69,Low Risk,76.62
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,Bank B,False,Eligible,16.42,Low Risk,67.16
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,Bank C,False,Eligible,9.24,Low Risk,81.52
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,Bank D,False,Eligible,12.17,Low Risk,75.65
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,Bank E,False,Eligible,9.69,Low Risk,80.63
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,GLOBAL (FedAvg MLP),True,Eligible,11.42,Low Risk,77.15
+Jennifer Brown,Bank E,jennifer.b@email.com,34,62000,GLOBAL (FedAvg KAN),True,Eligible,2.32,Low Risk,95.37
+George Harris,Bank E,george.h@email.com,46,78000,Bank A,False,Eligible,21.05,Low Risk,57.9
+George Harris,Bank E,george.h@email.com,46,78000,Bank B,False,Eligible,25.81,Low Risk,48.37
+George Harris,Bank E,george.h@email.com,46,78000,Bank C,False,Eligible,21.66,Low Risk,56.67
+George Harris,Bank E,george.h@email.com,46,78000,Bank D,False,Eligible,22.08,Low Risk,55.85
+George Harris,Bank E,george.h@email.com,46,78000,Bank E,False,Eligible,21.85,Low Risk,56.3
+George Harris,Bank E,george.h@email.com,46,78000,GLOBAL (FedAvg MLP),True,Eligible,22.15,Low Risk,55.69
+George Harris,Bank E,george.h@email.com,46,78000,GLOBAL (FedAvg KAN),True,Eligible,-0.11,Low Risk,100.23

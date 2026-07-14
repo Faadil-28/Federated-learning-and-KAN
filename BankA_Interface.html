@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank A — Global Finance Solutions | FedBankAI</title>
+    <meta name="description" content="Bank A dashboard for credit risk assessment using federated MLP and KAN models.">
+    <link rel="stylesheet" href="bank-dashboard.css">
+    <style>
+        :root { --bank-accent: #3b82f6; --bank-gradient: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+        body { background: linear-gradient(135deg, #0a0e1a 0%, #0f172a 50%, #1e1b4b 100%); }
+        .login-container::before { background: rgba(59,130,246,0.4); }
+        .login-container::after { background: rgba(99,102,241,0.3); }
+        .login-header .bank-name { color: var(--bank-accent); }
+        .login-btn { background: var(--bank-gradient); }
+        .dash-nav { background: rgba(10,14,26,0.8); }
+        .dash-nav .brand-icon { background: var(--bank-gradient); }
+        .search-btn { background: var(--bank-gradient); }
+        .check-btn { background: var(--bank-gradient); }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container" style="display:flex">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="bank-logo">🏦</div>
+                <div class="bank-name">Bank A</div>
+                <div class="bank-tagline">Global Finance Solutions</div>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn">Secure Login →</button>
+                <div id="errorMsg" class="error-msg"></div>
+            </form>
+            <a href="index.html" class="back-link">← Back to All Banks</a>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <nav class="dash-nav">
+            <div class="nav-brand">
+                <div class="brand-icon">🏦</div>
+                <span>Bank A <span style="color:var(--text-muted);font-weight:400;">— Global Finance</span></span>
+            </div>
+            <div class="nav-info">
+                <div class="nav-status"><div class="dot"></div> Connected</div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <main class="dash-main">
+            <h1>Credit Risk Assessment</h1>
+            <p class="page-subtitle">Search customers and evaluate eligibility across the federated banking network</p>
+
+            <div class="search-card">
+                <h3><span class="icon">🔍</span> Search Customer</h3>
+                <div class="search-grid">
+                    <input type="text" id="customerName" placeholder="Enter customer name...">
+                    <input type="text" id="customerEmail" placeholder="Email (optional)">
+                    <button class="search-btn" onclick="searchCustomer()">Search</button>
+                </div>
+            </div>
+
+            <div id="customerInfo" class="customer-card"></div>
+            <div id="notFound" class="not-found-msg">No customer found with that name in Bank A's database</div>
+            <button id="checkEligibilityBtn" class="check-btn" onclick="checkCrossEligibility()">⚡ Check Eligibility Across All Banks</button>
+            <div id="eligibilityResults" class="results-panel"></div>
+            <div id="loadingDiv" class="loading-overlay"><div class="spinner"></div><p>Evaluating across federated network...</p></div>
+        </main>
+    </div>
+
+    <script>
+        // Bank A Customer Database
+        const bankCustomers = [
+            { id: 1, name: 'John Smith', email: 'john.smith@email.com', SEX: 2, LIMIT_BAL: 50000, AGE: 35, EDUCATION: 2, MARRIAGE: 1, PAY_1: 0, PAY_2: 0, PAY_3: -1, PAY_4: -1, PAY_5: 0, PAY_6: 0, BILL_AMT1: 3000, BILL_AMT2: 2800, BILL_AMT3: 2500, BILL_AMT4: 2200, BILL_AMT5: 1900, BILL_AMT6: 1600, PAY_AMT1: 2000, PAY_AMT2: 1900, PAY_AMT3: 1800, PAY_AMT4: 1700, PAY_AMT5: 1600, PAY_AMT6: 1500 },
+            { id: 2, name: 'Sarah Johnson', email: 'sarah.j@email.com', SEX: 2, LIMIT_BAL: 75000, AGE: 42, EDUCATION: 1, MARRIAGE: 1, PAY_1: -1, PAY_2: -1, PAY_3: -1, PAY_4: -1, PAY_5: -1, PAY_6: -1, BILL_AMT1: 5000, BILL_AMT2: 4800, BILL_AMT3: 4500, BILL_AMT4: 4200, BILL_AMT5: 3900, BILL_AMT6: 3600, PAY_AMT1: 5000, PAY_AMT2: 4800, PAY_AMT3: 4500, PAY_AMT4: 4200, PAY_AMT5: 3900, PAY_AMT6: 3600 },
+            { id: 3, name: 'Michael Brown', email: 'michael.b@email.com', SEX: 1, LIMIT_BAL: 100000, AGE: 38, EDUCATION: 2, MARRIAGE: 1, PAY_1: 2, PAY_2: 2, PAY_3: 1, PAY_4: 1, PAY_5: 0, PAY_6: 0, BILL_AMT1: 8000, BILL_AMT2: 7500, BILL_AMT3: 7000, BILL_AMT4: 6500, BILL_AMT5: 6000, BILL_AMT6: 5500, PAY_AMT1: 3000, PAY_AMT2: 2800, PAY_AMT3: 2500, PAY_AMT4: 2000, PAY_AMT5: 1500, PAY_AMT6: 1000 },
+            { id: 4, name: 'Emily Davis', email: 'emily.d@email.com', SEX: 2, LIMIT_BAL: 60000, AGE: 31, EDUCATION: 1, MARRIAGE: 0, PAY_1: -1, PAY_2: -1, PAY_3: -1, PAY_4: -1, PAY_5: -1, PAY_6: -1, BILL_AMT1: 4000, BILL_AMT2: 3800, BILL_AMT3: 3600, BILL_AMT4: 3400, BILL_AMT5: 3200, BILL_AMT6: 3000, PAY_AMT1: 4000, PAY_AMT2: 3800, PAY_AMT3: 3600, PAY_AMT4: 3400, PAY_AMT5: 3200, PAY_AMT6: 3000 },
+            { id: 5, name: 'David Wilson', email: 'david.w@email.com', SEX: 1, LIMIT_BAL: 80000, AGE: 45, EDUCATION: 2, MARRIAGE: 1, PAY_1: 0, PAY_2: 0, PAY_3: 0, PAY_4: -1, PAY_5: -1, PAY_6: -1, BILL_AMT1: 6000, BILL_AMT2: 5800, BILL_AMT3: 5600, BILL_AMT4: 5400, BILL_AMT5: 5200, BILL_AMT6: 5000, PAY_AMT1: 6000, PAY_AMT2: 5800, PAY_AMT3: 5600, PAY_AMT4: 5400, PAY_AMT5: 5200, PAY_AMT6: 5000 },
+            { id: 6, name: 'Jessica Martinez', email: 'jessica.m@email.com', SEX: 2, LIMIT_BAL: 70000, AGE: 28, EDUCATION: 1, MARRIAGE: 0, PAY_1: 3, PAY_2: 3, PAY_3: 2, PAY_4: 2, PAY_5: 1, PAY_6: 0, BILL_AMT1: 7000, BILL_AMT2: 6800, BILL_AMT3: 6500, BILL_AMT4: 6200, BILL_AMT5: 5900, BILL_AMT6: 5600, PAY_AMT1: 2000, PAY_AMT2: 1800, PAY_AMT3: 1500, PAY_AMT4: 1200, PAY_AMT5: 1000, PAY_AMT6: 500 },
+            { id: 7, name: 'Robert Anderson', email: 'robert.a@email.com', SEX: 1, LIMIT_BAL: 90000, AGE: 50, EDUCATION: 2, MARRIAGE: 1, PAY_1: -1, PAY_2: -1, PAY_3: -1, PAY_4: -1, PAY_5: -1, PAY_6: -1, BILL_AMT1: 9000, BILL_AMT2: 8800, BILL_AMT3: 8500, BILL_AMT4: 8200, BILL_AMT5: 7900, BILL_AMT6: 7600, PAY_AMT1: 9000, PAY_AMT2: 8800, PAY_AMT3: 8500, PAY_AMT4: 8200, PAY_AMT5: 7900, PAY_AMT6: 7600 },
+            { id: 8, name: 'Amanda Taylor', email: 'amanda.t@email.com', SEX: 2, LIMIT_BAL: 55000, AGE: 33, EDUCATION: 1, MARRIAGE: 1, PAY_1: 0, PAY_2: 0, PAY_3: 0, PAY_4: 0, PAY_5: -1, PAY_6: -1, BILL_AMT1: 3500, BILL_AMT2: 3300, BILL_AMT3: 3100, BILL_AMT4: 2900, BILL_AMT5: 2700, BILL_AMT6: 2500, PAY_AMT1: 3500, PAY_AMT2: 3300, PAY_AMT3: 3100, PAY_AMT4: 2900, PAY_AMT5: 2700, PAY_AMT6: 2500 }
+        ];
+    </script>
+    <script src="bank-shared.js"></script>
+</body>
+</html>

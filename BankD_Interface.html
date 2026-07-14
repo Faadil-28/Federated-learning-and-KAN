@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank D — Digital Finance Hub | FedBankAI</title>
+    <meta name="description" content="Bank D digital finance dashboard for federated credit risk assessment.">
+    <link rel="stylesheet" href="bank-dashboard.css">
+    <style>
+        :root { --bank-accent: #f59e0b; --bank-gradient: linear-gradient(135deg, #d97706, #f59e0b); }
+        body { background: linear-gradient(135deg, #0a0e1a 0%, #1c1917 50%, #0f172a 100%); }
+        .login-container::before { background: rgba(245,158,11,0.3); }
+        .login-container::after { background: rgba(217,119,6,0.2); }
+        .login-header .bank-name { color: var(--bank-accent); }
+        .login-btn { background: var(--bank-gradient); }
+        .dash-nav { background: rgba(10,14,26,0.8); }
+        .dash-nav .brand-icon { background: var(--bank-gradient); }
+        .search-btn { background: var(--bank-gradient); }
+        .check-btn { background: var(--bank-gradient); }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container" style="display:flex">
+        <div class="login-box">
+            <div class="login-header"><div class="bank-logo">⚡</div><div class="bank-name">Bank D</div><div class="bank-tagline">Digital Finance Hub</div></div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group"><label for="username">Username</label><input type="text" id="username" placeholder="Enter username" required></div>
+                <div class="form-group"><label for="password">Password</label><input type="password" id="password" placeholder="Enter password" required></div>
+                <button type="submit" class="login-btn">Secure Login →</button>
+                <div id="errorMsg" class="error-msg"></div>
+            </form>
+            <a href="index.html" class="back-link">← Back to All Banks</a>
+        </div>
+    </div>
+    <div id="dashboard" class="dashboard">
+        <nav class="dash-nav"><div class="nav-brand"><div class="brand-icon">⚡</div><span>Bank D <span style="color:var(--text-muted);font-weight:400;">— Digital Finance</span></span></div><div class="nav-info"><div class="nav-status"><div class="dot"></div> Connected</div><button class="logout-btn" onclick="logout()">Logout</button></div></nav>
+        <main class="dash-main">
+            <h1>Customer Eligibility Check</h1>
+            <p class="page-subtitle">Search customers and evaluate eligibility across the federated banking network</p>
+            <div class="search-card"><h3><span class="icon">🔍</span> Search Customer</h3><div class="search-grid"><input type="text" id="customerName" placeholder="Enter customer name..."><input type="text" id="customerEmail" placeholder="Email (optional)"><button class="search-btn" onclick="searchCustomer()">Search</button></div></div>
+            <div id="customerInfo" class="customer-card"></div>
+            <div id="notFound" class="not-found-msg">No customer found in Bank D's database</div>
+            <button id="checkEligibilityBtn" class="check-btn" onclick="checkCrossEligibility()">⚡ Check Eligibility Across All Banks</button>
+            <div id="eligibilityResults" class="results-panel"></div>
+            <div id="loadingDiv" class="loading-overlay"><div class="spinner"></div><p>Evaluating across federated network...</p></div>
+        </main>
+    </div>
+    <script>
+        const bankCustomers = [
+            { id: 1, name: 'Daniel Rodriguez', email: 'daniel.r@email.com', SEX: 1, LIMIT_BAL: 55000, AGE: 32, EDUCATION: 1, MARRIAGE: 1, PAY_1: 0, PAY_2: 0, PAY_3: 0, PAY_4: -1, PAY_5: -1, PAY_6: -1, BILL_AMT1: 4000, BILL_AMT2: 3800, BILL_AMT3: 3600, BILL_AMT4: 3400, BILL_AMT5: 3200, BILL_AMT6: 3000, PAY_AMT1: 4000, PAY_AMT2: 3800, PAY_AMT3: 3600, PAY_AMT4: 3400, PAY_AMT5: 3200, PAY_AMT6: 3000 },
+            { id: 2, name: 'Laura Martinez', email: 'laura.m@email.com', SEX: 2, LIMIT_BAL: 68000, AGE: 37, EDUCATION: 2, MARRIAGE: 1, PAY_1: -1, PAY_2: -1, PAY_3: -1, PAY_4: -1, PAY_5: 0, PAY_6: 0, BILL_AMT1: 5500, BILL_AMT2: 5300, BILL_AMT3: 5100, BILL_AMT4: 4900, BILL_AMT5: 4700, BILL_AMT6: 4500, PAY_AMT1: 5500, PAY_AMT2: 5300, PAY_AMT3: 5100, PAY_AMT4: 4900, PAY_AMT5: 4700, PAY_AMT6: 4500 }
+        ];
+    </script>
+    <script src="bank-shared.js"></script>
+</body>
+</html>
