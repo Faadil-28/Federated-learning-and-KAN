@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federated Banking System — Privacy-Preserving Credit Risk with MLP & KAN</title>
+    <meta name="description" content="A federated learning system comparing MLP and KAN architectures for credit default prediction across 5 independent banks without sharing raw data.">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* Page-specific styles */
+        .section { padding: 40px 0; }
+        .flow-steps { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 30px 0; }
+        .flow-step {
+            display: flex; align-items: center; gap: 8px; padding: 10px 18px;
+            background: var(--bg-glass); border: 1px solid var(--border-glass);
+            border-radius: 100px; font-size: 13px; font-weight: 600; color: var(--text-secondary);
+        }
+        .flow-step .step-num {
+            width: 24px; height: 24px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 11px;
+            font-weight: 800; color: white;
+        }
+        .flow-arrow { color: var(--text-muted); font-size: 18px; }
+        .privacy-banner {
+            background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);
+            border-radius: var(--radius-lg); padding: 24px 32px; margin: 30px 0;
+            display: flex; align-items: center; gap: 16px;
+        }
+        .privacy-banner .shield { font-size: 32px; }
+        .privacy-banner h4 { color: var(--accent-emerald); font-size: 15px; margin-bottom: 4px; }
+        .privacy-banner p { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+        .tab-bar { display: flex; gap: 4px; margin-bottom: 24px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: var(--radius-sm); }
+        .tab-btn {
+            padding: 8px 20px; border: none; border-radius: 6px; font-size: 13px;
+            font-weight: 600; cursor: pointer; transition: var(--transition);
+            background: transparent; color: var(--text-muted);
+        }
+        .tab-btn.active { background: var(--accent-blue); color: white; }
+        .tab-btn:hover:not(.active) { color: var(--text-primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        .metric-bar { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+        .metric-bar .label { width: 80px; font-size: 12px; color: var(--text-muted); text-align: right; }
+        .metric-bar .bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+        .metric-bar .bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+        .metric-bar .bar-fill.blue { background: var(--gradient-blue); }
+        .metric-bar .bar-fill.green { background: var(--gradient-green); }
+        .metric-bar .value { font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace; width: 50px; }
+        .getting-started-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .step-card {
+            background: var(--bg-glass); border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md); padding: 24px; transition: var(--transition);
+        }
+        .step-card:hover { border-color: rgba(255,255,255,0.12); }
+        .step-card .step-number {
+            width: 32px; height: 32px; border-radius: 8px; display: flex;
+            align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
+            background: rgba(59,130,246,0.15); color: var(--accent-blue); margin-bottom: 12px;
+        }
+        .step-card h4 { font-size: 15px; margin-bottom: 6px; }
+        .step-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+        .step-card code {
+            display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px;
+            background: rgba(0,0,0,0.3); color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles-bg">
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">🏦</div>
+                <span>FedBank<span style="color:var(--accent-blue)">AI</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#banks" class="nav-link active">Banks</a>
+                <a href="#comparison" class="nav-link">MLP vs KAN</a>
+                <a href="#how-it-works" class="nav-link">Architecture</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="messages.html" class="nav-link">Messages</a>
+                <a href="#start" class="nav-link">Get Started</a>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero animate-in">
+            <div class="hero-badge">
+                <div class="pulse-dot"></div>
+                Federated Learning • Privacy First
+            </div>
+            <h1>Federated Credit Risk<br><span class="accent">Intelligence Network</span></h1>
+            <p class="subtitle">
+                5 independent banks collaboratively train AI models using <strong>MLP</strong> and <strong>KAN</strong> architectures
+                — without ever sharing raw customer data. Compare how Kolmogorov-Arnold Networks outperform
+                traditional Multi-Layer Perceptrons in credit default prediction.
+            </p>
+        </section>
+
+        <!-- Stats -->
+        <div class="stats-row animate-in delay-1">
+            <div class="stat-item">
+                <div class="stat-value">5<span class="unit"> + 1</span></div>
+                <div class="stat-label">Banks + Global</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">30K<span class="unit">+</span></div>
+                <div class="stat-label">Customer Records</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">12<span class="unit"> Models</span></div>
+                <div class="stat-label">MLP + KAN</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">23<span class="unit"> Features</span></div>
+                <div class="stat-label">Per Customer</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">0<span class="unit"> Raw</span></div>
+                <div class="stat-label">Data Shared</div>
+            </div>
+        </div>
+
+        <!-- Banks Grid -->
+        <section id="banks" class="section">
+            <div class="section-header">
+                <div class="tag" style="background:rgba(59,130,246,0.1);color:var(--accent-blue);">Bank Network</div>
+                <h2>Select a Bank to Enter</h2>
+                <p>Each bank operates independently with its own customer data, local models, and unique interface.</p>
+            </div>
+            <div class="banks-grid">
+                <div class="bank-card bank-a animate-in delay-1" onclick="window.location.href='BankA_Interface.html'">
+                    <div class="bank-card-inner">
+                        <div class="bank-icon">🏦</div>
+                        <div class="bank-name">Bank A</div>
+                        <div class="bank-tagline">Global Finance Solutions</div>
+                        <div class="bank-stats">
+                            <div class="bank-stat"><strong>6,000</strong> Customers</div>
+                            <div class="bank-stat"><strong>81.1%</strong> Accuracy</div>
+                        </div>
+                        <button class="enter-btn" id="enter-bank-a">Enter Bank A →</button>
+                    </div>
+                </div>
+                <div class="bank-card bank-b animate-in delay-2" onclick="window.location.href='BankB_Interface.html'">
+                    <div class="bank-card-inner">
+                        <div class="bank-icon">🌿</div>
+                        <div class="bank-name">Bank B</div>
+                        <div class="bank-tagline">TrustBank Financial</div>
+                        <div class="bank-stats">
+                            <div class="bank-stat"><strong>6,000</strong> Customers</div>
+                            <div class="bank-stat"><strong>80.2%</strong> Accuracy</div>
+                        </div>
+                        <button class="enter-btn" id="enter-bank-b">Enter Bank B →</button>
+                    </div>
+                </div>
+                <div class="bank-card bank-c animate-in delay-3" onclick="window.location.href='BankC_Interface.html'">
+                    <div class="bank-card-inner">
+                        <div class="bank-icon">💎</div>
+                        <div class="bank-name">Bank C</div>
+                        <div class="bank-tagline">Prime Banking Solutions</div>
+                        <div class="bank-stats">
+                            <div class="bank-stat"><strong>6,000</strong> Customers</div>
+                            <div class="bank-stat"><strong>79.9%</strong> Accuracy</div>
+                        </div>
+                        <button class="enter-btn" id="enter-bank-c">Enter Bank C →</button>
+                    </div>
+                </div>
+                <div class="bank-card bank-d animate-in delay-4" onclick="window.location.href='BankD_Interface.html'">
+                    <div class="bank-card-inner">
+                        <div class="bank-icon">⚡</div>
+                        <div class="bank-name">Bank D</div>
+                        <div class="bank-tagline">Digital Finance Hub</div>
+                        <div class="bank-stats">
+                            <div class="bank-stat"><strong>6,000</strong> Customers</div>
+                            <div class="bank-stat"><strong>82.5%</strong> Accuracy</div>
+                        </div>
+                        <button class="enter-btn" id="enter-bank-d">Enter Bank D →</button>
+                    </div>
+                </div>
+                <div class="bank-card bank-e animate-in delay-5" onclick="window.location.href='BankE_Interface.html'">
+                    <div class="bank-card-inner">
+                        <div class="bank-icon">🚀</div>
+                        <div class="bank-name">Bank E</div>
+                        <div class="bank-tagline">InnoBank Innovation</div>
+                        <div class="bank-stats">
+                            <div class="bank-stat"><strong>6,000</strong> Customers</div>
+                            <div class="bank-stat"><strong>81.8%</strong> Accuracy</div>
+                        </div>
+                        <button class="enter-btn" id="enter-bank-e">Enter Bank E →</button>
+                    </div>
+                </div>
+                <div class="bank-card bank-global animate-in delay-5" onclick="window.location.href='GlobalBank_Interface.html'" style="grid-column: 1 / -1;">
+                    <div class="bank-card-inner" style="display:flex;align-items:center;gap:24px;">
+                        <div style="flex-shrink:0;">
+                            <div class="bank-icon" style="background:rgba(225,29,72,0.15);width:56px;height:56px;font-size:28px;">🌐</div>
+                        </div>
+                        <div style="flex:1;">
+                            <div class="bank-name">Global Bank</div>
+                            <div class="bank-tagline">All Networks Combined — View customers from all 5 banks in one unified dashboard</div>
+                            <div class="bank-stats" style="margin-top:8px;">
+                                <div class="bank-stat"><strong>30,000+</strong> Total Records</div>
+                                <div class="bank-stat"><strong>19</strong> Demo Customers</div>
+                                <div class="bank-stat"><strong>5</strong> Banks Connected</div>
+                            </div>
+                        </div>
+                        <button class="enter-btn" id="enter-bank-global" style="background:linear-gradient(135deg,#9f1239,#e11d48,#f43f5e);flex-shrink:0;width:auto;padding:10px 24px;">Enter Global Bank →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MLP vs KAN Comparison -->
+        <section id="comparison" class="section comparison-section">
+            <div class="section-header">
+                <div class="tag" style="background:rgba(139,92,246,0.1);color:var(--accent-violet);">Architecture Comparison</div>
+                <h2>MLP vs KAN — Why KAN Wins</h2>
+                <p>Kolmogorov-Arnold Networks use learnable activation functions on edges, capturing complex non-linear patterns that MLPs miss.</p>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr><th>Feature</th><th class="highlight-mlp">MLP (Multi-Layer Perceptron)</th><th class="highlight-kan">KAN (Kolmogorov-Arnold Network)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Activation Functions</strong></td><td>Fixed (ReLU, Sigmoid) on nodes</td><td class="highlight-kan">Learnable B-splines on edges</td></tr>
+                    <tr><td><strong>Learning Approach</strong></td><td>Learns weight matrices only</td><td class="highlight-kan">Learns both structure and functions</td></tr>
+                    <tr><td><strong>Non-linear Modeling</strong></td><td>Requires many layers/neurons</td><td class="highlight-kan">Captures complexity with fewer parameters</td></tr>
+                    <tr><td><strong>Interpretability</strong></td><td>Black box — hard to explain</td><td class="highlight-kan">Transparent — functions are visualizable</td></tr>
+                    <tr><td><strong>Parameter Efficiency</strong></td><td>20K+ parameters needed</td><td class="highlight-kan">~2.3K parameters achieve similar or better results</td></tr>
+                    <tr><td><strong>Credit Risk Suitability</strong></td><td>Standard industry choice</td><td class="highlight-kan">Superior for complex debt pattern recognition</td></tr>
+                    <tr><td><strong>Federated Learning</strong></td><td>Works with FedAvg</td><td class="highlight-kan">Works with FedAvg + higher accuracy potential</td></tr>
+                    <tr><td><strong>Mathematical Basis</strong></td><td>Universal Approximation Theorem</td><td class="highlight-kan">Kolmogorov-Arnold Representation Theorem</td></tr>
+                </tbody>
+            </table>
+
+            <!-- Performance Metrics -->
+            <div style="margin-top:32px;">
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="showTab('perf')">Performance</button>
+                    <button class="tab-btn" onclick="showTab('arch')">Architecture</button>
+                </div>
+                <div id="tab-perf" class="tab-content active" style="background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;">
+                    <h3 style="font-size:16px;margin-bottom:16px;color:var(--text-primary);">Model Accuracy Across Banks</h3>
+                    <div class="metric-bar"><span class="label">Bank A</span><div class="bar-track"><div class="bar-fill blue" style="width:81.1%"></div></div><span class="value" style="color:var(--accent-blue)">81.1%</span></div>
+                    <div class="metric-bar"><span class="label">Bank B</span><div class="bar-track"><div class="bar-fill blue" style="width:80.2%"></div></div><span class="value" style="color:var(--accent-blue)">80.2%</span></div>
+                    <div class="metric-bar"><span class="label">Bank C</span><div class="bar-track"><div class="bar-fill blue" style="width:79.9%"></div></div><span class="value" style="color:var(--accent-blue)">79.9%</span></div>
+                    <div class="metric-bar"><span class="label">Bank D</span><div class="bar-track"><div class="bar-fill blue" style="width:82.5%"></div></div><span class="value" style="color:var(--accent-blue)">82.5%</span></div>
+                    <div class="metric-bar"><span class="label">Bank E</span><div class="bar-track"><div class="bar-fill blue" style="width:81.8%"></div></div><span class="value" style="color:var(--accent-blue)">81.8%</span></div>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:16px;">* MLP local model accuracies shown. KAN global federated model provides enhanced generalization across all banks.</p>
+                </div>
+                <div id="tab-arch" class="tab-content" style="background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;">
+                    <h3 style="font-size:16px;margin-bottom:16px;color:var(--text-primary);">Neural Network Architectures</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                        <div style="padding:20px;background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.15);border-radius:var(--radius-md);">
+                            <h4 style="color:var(--accent-amber);margin-bottom:8px;">MLP Architecture</h4>
+                            <p style="font-size:13px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace;line-height:2;">
+                                Input(23) → Linear(64) → ReLU → Dropout(0.3)<br>
+                                → Linear(32) → ReLU → Dropout(0.3)<br>
+                                → Linear(16) → ReLU → Linear(1) → Sigmoid
+                            </p>
+                        </div>
+                        <div style="padding:20px;background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.15);border-radius:var(--radius-md);">
+                            <h4 style="color:var(--accent-emerald);margin-bottom:8px;">KAN Architecture</h4>
+                            <p style="font-size:13px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace;line-height:2;">
+                                Input(23) → KAN Layer [23→5]<br>
+                                B-spline activation (grid=5, k=3)<br>
+                                → KAN Layer [5→1] → Output
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How Federated Learning Works -->
+        <section id="how-it-works" class="section">
+            <div class="section-header">
+                <div class="tag" style="background:rgba(6,182,212,0.1);color:var(--accent-cyan);">Architecture</div>
+                <h2>How Federated Learning Works</h2>
+                <p>Banks collaborate on AI without compromising customer privacy</p>
+            </div>
+
+            <!-- Network Visualization -->
+            <div class="network-visual">
+                <div class="network-nodes">
+                    <div class="network-node local-node" style="animation-delay:0s"><span>🏦</span><span>Bank A</span></div>
+                    <div class="network-node local-node" style="animation-delay:0.5s"><span>🌿</span><span>Bank B</span></div>
+                    <div class="network-node global-node" style="animation-delay:1s"><span>🌐</span><span>Global</span><span>Model</span></div>
+                    <div class="network-node local-node" style="animation-delay:1.5s"><span>💎</span><span>Bank C</span></div>
+                    <div class="network-node local-node" style="animation-delay:2s"><span>⚡</span><span>Bank D</span></div>
+                </div>
+                <p style="color:var(--text-muted);font-size:13px;margin-top:16px;">
+                    Each bank trains locally → Sends only <strong style="color:var(--accent-emerald)">model weights</strong> (not data) → 
+                    Global model aggregates via <strong style="color:var(--accent-blue)">FedAvg</strong> → Improved weights redistributed
+                </p>
+            </div>
+
+            <!-- Flow Steps -->
+            <div class="flow-steps">
+                <div class="flow-step"><div class="step-num" style="background:var(--gradient-blue)">1</div>Local Training</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><div class="step-num" style="background:var(--gradient-violet)">2</div>Weight Upload</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><div class="step-num" style="background:var(--gradient-cyan)">3</div>FedAvg Aggregation</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><div class="step-num" style="background:var(--gradient-green)">4</div>Global Model</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><div class="step-num" style="background:var(--gradient-amber)">5</div>Redistribute</div>
+            </div>
+
+            <!-- Privacy Banner -->
+            <div class="privacy-banner">
+                <div class="shield">🛡️</div>
+                <div>
+                    <h4>Zero Raw Data Sharing</h4>
+                    <p>Customer records, IDs, and the 6,000-record databases <strong>never leave</strong> their home bank. 
+                    Only mathematical model parameters (weights & gradients) cross boundaries during federated training.</p>
+                </div>
+            </div>
+
+            <!-- What's Shared Info Cards -->
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="card-icon" style="background:rgba(244,63,94,0.1);">🚫</div>
+                    <h3>NOT Shared (Private)</h3>
+                    <p>Customer names, IDs, raw CSV rows, individual transaction data, the 6,000-record databases, and any personally identifiable information.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon" style="background:rgba(16,185,129,0.1);">✅</div>
+                    <h3>Shared (Safe)</h3>
+                    <p>Model weights and gradients (mathematical parameters), the aggregated Global Federated Model, and single-customer feature vectors during prediction requests.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon" style="background:rgba(59,130,246,0.1);">🧠</div>
+                    <h3>Global vs Local Models</h3>
+                    <p><strong>Local Model:</strong> Trained only on one bank's data. <strong>Global Model:</strong> Aggregated via FedAvg from all 5 banks — learns from 30K records without seeing any raw data.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Getting Started -->
+        <section id="start" class="section">
+            <div class="section-header">
+                <div class="tag" style="background:rgba(245,158,11,0.1);color:var(--accent-amber);">Quick Start</div>
+                <h2>Getting Started</h2>
+                <p>Run the system locally or deploy to the cloud</p>
+            </div>
+            <div class="getting-started-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Install Dependencies</h4>
+                    <p>Run <code>pip install -r requirements.txt</code> to install Flask, PyTorch, pykan, and other dependencies.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Start the Backend</h4>
+                    <p>Run <code>python app.py</code> — the Flask API will start on <code>http://localhost:5000</code>.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Open the Frontend</h4>
+                    <p>Open <code>index.html</code> in your browser or use a live server to access the system.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h4>Select a Bank</h4>
+                    <p>Click any bank card to enter that bank's interface, login with any credentials (demo mode).</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h4>Search & Evaluate</h4>
+                    <p>Search a customer by name, then click "Check Eligibility" to see cross-bank predictions.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">6</div>
+                    <h4>Deploy</h4>
+                    <p>Frontend deploys to <strong>Vercel/Netlify</strong> as static files. Backend deploys to <strong>Render/Railway</strong> as a Flask app.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🏦 FedBankAI — Federated Credit Risk Intelligence Network</p>
+            <p style="margin-top:8px;">Federated Learning • MLP vs KAN Comparison • Privacy-Preserving ML • 5 Independent Banks</p>
+            <p style="margin-top:8px;">Backend API: <code style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">python run.py</code> on port 8000 • <a href="/docs" style="color:var(--accent-cyan);">Swagger Docs</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Intersection Observer for scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.bank-card, .info-card, .step-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

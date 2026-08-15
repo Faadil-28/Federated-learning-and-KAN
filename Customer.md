@@ -283,5 +283,7 @@ Each customer is evaluated by all 5 local bank models + 2 global federated model
 
 ---
 
-*Report generated from the Federated Banking System API using all 12 models (5 Local MLP + 5 Local KAN + 1 Global MLP + 1 Global KAN).*
+*Report generated from the Federated Banking System API (FastAPI v3.0) using all 12 models (5 Local MLP + 5 Local KAN + 1 Global MLP + 1 Global KAN).*
 *Primary eligibility determined by Global Federated KAN model (most reliable).*
+*API Endpoint: `POST http://localhost:8000/api/predict` | Swagger Docs: `http://localhost:8000/docs`*
+

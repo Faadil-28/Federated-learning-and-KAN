@@ -4,205 +4,217 @@
 
 ```
 Federated Banking System Complete/
-├── index.html                 # Main landing page (hub for all banks)
-├── styles.css                 # Shared design system CSS (landing page)
-├── bank-dashboard.css         # Shared dashboard CSS (all bank interfaces)
-├── bank-shared.js             # Shared JavaScript logic (login, search, predictions)
-├── GlobalBank_Interface.html   # Unified Global Bank dashboard (crimson theme)
-├── BankA_Interface.html       # Bank A dashboard (blue theme)
-├── BankB_Interface.html       # Bank B dashboard (green theme)
-├── BankC_Interface.html       # Bank C dashboard (violet theme)
-├── BankD_Interface.html       # Bank D dashboard (amber theme)
-├── BankE_Interface.html       # Bank E dashboard (cyan theme)
-├── app.py                     # Flask REST API backend
-├── train_bank_models.py       # scikit-learn MLP training script
-├── federated_train.py         # PyTorch federated training (MLP + KAN)
-├── requirements.txt           # Python dependencies
-├── model_config.json          # Model mode flag (sklearn or pytorch_fl_kan)
-├── feature_names.json         # List of 23 feature names
-├── all_bank_metrics.json      # Aggregated metrics for all banks
-├── Bank{A-E}_data.csv         # Customer datasets (6,000 rows each)
-├── Bank{A-E}_model.pkl        # scikit-learn MLP models
-├── Bank{A-E}_scaler.pkl       # StandardScaler objects
-├── Bank{A-E}_mlp_local.pt     # PyTorch local MLP model weights
-├── Bank{A-E}_kan_local.pt     # PyTorch local KAN model weights
-├── Bank{A-E}_metrics.json     # Per-bank performance metrics
-├── global_fedavg_mlp.pt       # Global federated MLP weights
-├── global_fedavg_kan.pt       # Global federated KAN weights
-├── model/                     # KAN model cache directory
-├── Explain.md                 # Technical & functional explanation
-├── Structure.md               # This file — code documentation
-├── Changes.md                 # Changelog of all modifications
-├── README.md                  # Project overview & quick start
-└── [other docs]               # Legacy documentation files
+├── backend/                       # FastAPI backend package
+│   ├── __init__.py
+│   ├── main.py                    # FastAPI app with lifespan events, router registration
+│   ├── config.py                  # Centralized config (paths, JWT secret, FL settings)
+│   ├── database.py                # SQLAlchemy models: User, PredictionLog, Message
+│   ├── auth/
+│   │   ├── __init__.py
+│   │   ├── dependencies.py        # JWT verify, bcrypt hash, require_role() factory
+│   │   └── router.py              # /api/auth/login, /register, /users
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── banks.py               # /api/banks, /api/bank/{id}/customers, /api/customer
+│   │   ├── predictions.py         # /api/predict (with auto-logging), /api/predictions/history
+│   │   ├── metrics.py             # /api/bank-metrics, /api/bank-metrics/{bank_id}
+│   │   ├── messages.py            # /api/messages (CRUD), /api/messages/templates, /auto-generate
+│   │   └── xai.py                 # /api/explain/{bank_id} — SHAP explanations
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── model_service.py       # Singleton: loads all models/scalers, runs predictions
+│   │   └── xai_service.py         # SHAP KernelExplainer + permutation importance fallback
+│   └── models/
+│       ├── __init__.py
+│       └── schemas.py             # All Pydantic request/response schemas
+├── federated/                     # Flower federated learning
+│   ├── __init__.py
+│   ├── flower_server.py           # FedAvg aggregation server (gRPC :8080)
+│   └── flower_client.py           # NumPy client per bank (CLI args)
+├── ml/                            # Machine learning models
+│   ├── __init__.py
+│   └── mlp.py                     # BankingMLP(nn.Module) class definition
+├── frontend/                      # Static frontend (served by FastAPI)
+│   ├── index.html                 # Landing page hub
+│   ├── dashboard.html             # MLP vs KAN comparison dashboard (Chart.js)
+│   ├── messages.html              # Customer messaging page
+│   ├── GlobalBank_Interface.html  # Unified global bank dashboard
+│   ├── Bank{A-E}_Interface.html   # Individual bank dashboards
+│   ├── css/
+│   │   ├── styles.css             # Landing page design system
+│   │   └── bank-dashboard.css     # Bank dashboard shared styles
+│   └── js/
+│       └── bank-shared.js         # Shared JS: login, search, predictions, API calls
+├── data/                          # Customer datasets
+│   ├── Bank{A-E}_data.csv         # 6,000 rows × 24 columns each
+│   └── feature_names.json         # Array of 23 feature names
+├── models/                        # Trained model weights & metrics
+│   ├── Bank{A-E}_model.pkl        # scikit-learn MLP models
+│   ├── Bank{A-E}_scaler.pkl       # StandardScaler objects
+│   ├── Bank{A-E}_mlp_local.pt     # PyTorch local MLP weights
+│   ├── Bank{A-E}_kan_local.pt     # PyTorch local KAN weights
+│   ├── Bank{A-E}_metrics.json     # Per-bank performance metrics
+│   ├── global_fedavg_mlp.pt       # Global federated MLP weights
+│   ├── global_fedavg_kan.pt       # Global federated KAN weights
+│   └── all_bank_metrics.json      # Aggregated metrics
+├── tests/                         # Automated test suite
+│   ├── conftest.py                # Shared fixtures, async client, sample features
+│   ├── test_api.py                # Endpoint validation, auth flows
+│   ├── test_prediction.py         # Valid/missing/empty/extra/extreme inputs
+│   ├── test_scaling.py            # Scaler correctness, roundtrip tests
+│   ├── test_fedavg.py             # Weight aggregation math
+│   └── test_validation.py         # Response schema validation
+├── configs/                       # Configuration files
+│   ├── model_config.json          # Model mode flag (sklearn or pytorch_fl_kan)
+│   └── network_config.yaml        # Flower FL: server address, rounds, min_clients
+├── run.py                         # Entry point: python run.py
+├── requirements.txt               # All Python dependencies
+├── fedbank.db                     # SQLite database (auto-created)
+├── app.py                         # [LEGACY] Original Flask backend
+├── federated_train.py             # [LEGACY] Original manual FedAvg script
+├── train_bank_models.py           # [LEGACY] sklearn training script
+└── [documentation .md files]
 ```
 
 ---
 
 ## 🖥️ Frontend Files
 
-### `index.html` — Main Landing Page
-**Purpose:** Central hub displaying all 5 banks, MLP vs KAN comparison, federated learning explanation, and getting started guide.
+### `frontend/index.html` — Main Landing Page
+**Purpose:** Central hub displaying all 5 banks + Global Bank, MLP vs KAN comparison, federated learning explanation, and getting started guide.
 
-**Sections:**
-- Hero with animated particle background
-- Bank selection grid (5 cards with click navigation)
-- MLP vs KAN comparison table with tabbed performance metrics
-- Federated learning architecture visualization
-- Privacy explanation cards
-- Getting started guide
+**Navigation Links:** Banks, MLP vs KAN, Architecture, **Dashboard**, **Messages**, Get Started
 
-**Functions:** None (static page with minimal inline JS for tab switching and scroll animations)
+### `frontend/dashboard.html` — Model Comparison Dashboard *(NEW in v3.0)*
+**Purpose:** Interactive Chart.js dashboard comparing MLP and KAN performance across all banks.
 
-### `styles.css` — Landing Page Design System
-**Purpose:** CSS custom properties, glassmorphism effects, animations, typography, and responsive layout for the main page.
+**Charts:** Accuracy bars, Precision/Recall grouped bars, AUC line chart, Radar (overall), Metrics table.
 
-**Key CSS Variables:**
-- `--bg-primary`, `--bg-glass`, `--border-glass` — Dark theme colors
-- `--accent-blue/cyan/emerald/violet/amber` — Bank accent colors
-- `--gradient-*` — Gradient presets per bank
-- `--shadow-glow-*` — Glow effects
+**Features:** Bank filter dropdown, Model type filter, auto-loads metrics from API.
 
-### `bank-dashboard.css` — Bank Dashboard Design System
-**Purpose:** Shared styles for all 5 bank interface dashboards (login, navigation, search, results).
+### `frontend/messages.html` — Customer Messaging *(NEW in v3.0)*
+**Purpose:** Compose and manage secure customer communications with template support.
 
-**Key Components:**
-- `.login-container`, `.login-box` — Login page layout with backdrop blur
-- `.dash-nav` — Sticky top navigation with status indicator
-- `.search-card`, `.search-grid` — Customer search UI
-- `.customer-card`, `.info-grid` — Customer profile display
-- `.results-panel`, `.results-grid` — Eligibility results layout
-- `.global-section` — Global federated model results
-- `.result-card`, `.status-badge` — Individual bank prediction cards
+**Features:**
+- Quick templates: ⚠️ High Risk Alert, 🎉 Credit Increase, 📋 Payment Reminder
+- Compose form with customer name, bank, subject, body, risk level, model source
+- Message history with bank filtering
+- Toast notifications for send confirmation
 
-### `bank-shared.js` — Shared Bank Logic
-**Purpose:** Common JavaScript for all bank interfaces.
-
+### `frontend/js/bank-shared.js` — Shared Bank Logic
 **Functions:**
 
 | Function | Description |
 |----------|-------------|
 | `handleLogin(event)` | Validates form, hides login, shows dashboard |
 | `logout()` | Resets UI state, shows login page |
-| `searchCustomer()` | Searches `bankCustomers` array by name (case-insensitive partial match) |
-| `displayCustomerInfo(customer, container)` | Renders customer profile card with 8 info fields |
-| `checkCrossEligibility()` | Sends 23 features to `/api/predict`, shows loading overlay |
-| `displayEligibilityResults(predictions)` | Renders local predictions grid + global federated section |
+| `searchCustomer()` | Searches `bankCustomers` array by name (case-insensitive) |
+| `displayCustomerInfo(customer, container)` | Renders customer profile card |
+| `checkCrossEligibility()` | Sends 23 features to `/api/predict` on port 8000 |
+| `displayEligibilityResults(predictions)` | Renders local + global prediction results |
 
-**Data Flow:**
-```
-User types name → searchCustomer() → bankCustomers.find()
-  → displayCustomerInfo() → user clicks "Check Eligibility"
-  → checkCrossEligibility() → POST /api/predict
-  → displayEligibilityResults(predictions)
-```
-
-### `GlobalBank_Interface.html` — Unified Global Dashboard
-**Purpose:** Combines the demo customer lists from all five bank nodes into a single, searchable cross-bank dashboard.
-
-**Key features:**
-- Color-coded source bank tag badge on each customer card (e.g. `Bank A`, `Bank B`, etc.)
-- Theme styling override to a deep crimson/rose accent (`#e11d48`)
-- Statistics grid displaying aggregate metrics (19 total demo records, 5 connected banks)
-- Integrates seamlessly with the shared frontend styling and REST API calls
-
-### `Bank{A-E}_Interface.html` — Individual Bank Dashboards
-**Purpose:** Each file defines bank-specific theming (CSS variables) and the customer database array.
-
-**Bank-specific elements:**
-- CSS `--bank-accent` and `--bank-gradient` custom properties
-- Background gradient colors
-- Login glow colors
-- `bankCustomers` array (bank-specific demo customers)
+**API URL:** `http://localhost:8000/api` (FastAPI)
 
 ---
 
 ## 🔧 Backend Files
 
-### `app.py` — Flask REST API (286 lines)
-**Purpose:** Central prediction server that loads all models and serves predictions.
+### `backend/main.py` — FastAPI Application
+**Purpose:** Main application with lifespan events, router registration, CORS, and static file serving.
 
-**Classes:**
+**Lifespan Events:**
+- Startup: Initialize SQLite tables, load all models, seed default users (admin, analyst, bank users)
+- Shutdown: Cleanup
 
-| Class | Description |
-|-------|-------------|
-| `BankingMLP(nn.Module)` | PyTorch MLP with layers: 23→64→32→16→1, ReLU activation, Dropout(0.3) |
+**Routers Registered:**
+| Router | Prefix | Tag |
+|--------|--------|-----|
+| `auth_router` | `/api/auth` | Authentication |
+| `banks_router` | `/api` | Banks & Customers |
+| `predictions_router` | `/api` | Predictions |
+| `metrics_router` | `/api` | Metrics |
+| `messages_router` | `/api` | Messages |
+| `xai_router` | `/api` | Explainable AI |
 
+### `backend/services/model_service.py` — Model Service (Singleton)
+**Purpose:** Loads and caches all models, scalers, and data. Provides `predict_all_banks()` method.
+
+**Supports:** sklearn `.pkl` models and PyTorch `.pt` models (MLP + KAN)
+
+### `backend/services/xai_service.py` — XAI Service
+**Purpose:** Computes per-prediction feature contributions.
+
+**Methods:**
+| Method | Description |
+|--------|-------------|
+| `compute_feature_importance(features, bank_id)` | Main entry — SHAP for sklearn, permutation for PyTorch |
+| `_permutation_importance(...)` | Measures prediction change when each feature is zeroed |
+| `_get_prediction(scaled, bank_id)` | Gets risk probability from any model type |
+
+### `backend/auth/dependencies.py` — Auth Helpers
 **Functions:**
-
-| Function | Route | Method | Description |
-|----------|-------|--------|-------------|
-| `initialize()` | N/A | N/A | Loads all data, models, and scalers on startup |
-| `get_banks()` | `/api/banks` | GET | Returns list of banks with customer counts |
-| `get_bank_customers(bank_id)` | `/api/bank/<id>/customers` | GET | Returns first 20 customers of a bank |
-| `get_customer_details(bank_id, customer_id)` | `/api/customer/<id>/<cid>` | GET | Returns full feature set of one customer |
-| `predict_all_banks()` | `/api/predict` | POST | Runs 23 features through all models (5 local + 2 global) |
-| `get_bank_metrics()` | `/api/bank-metrics` | GET | Returns accuracy/AUC/F1 for all banks |
-| `health_check()` | `/api/health` | GET | Returns health status |
-| `get_risk_level(prob)` | N/A | N/A | Maps probability → "Low/Medium/High Risk" |
-| `get_risk_color(prob)` | N/A | N/A | Maps probability → hex color |
-
-**Model Loading Logic:**
-- Checks `model_config.json` for mode (`sklearn` or `pytorch_fl_kan`)
-- If `pytorch_fl_kan`: loads `.pt` files for local MLP/KAN + global MLP/KAN
-- If `sklearn`: loads `.pkl` files for scikit-learn MLPClassifier
-
-### `train_bank_models.py` — scikit-learn Training (118 lines)
-**Purpose:** Trains 5 independent MLPClassifier models (one per bank).
-
-**Function:**
-
 | Function | Description |
 |----------|-------------|
-| `train_bank_model(bank_name, data_file)` | Loads CSV, splits 80/20, scales with StandardScaler, trains MLPClassifier(64,32,16), saves model/scaler/metrics |
+| `verify_password(plain, hashed)` | bcrypt verification |
+| `get_password_hash(password)` | bcrypt hashing |
+| `create_access_token(data)` | JWT token generation |
+| `get_current_user(token, db)` | Extracts user from JWT (optional — allows demo mode) |
+| `require_auth(user)` | Strict 401 if no valid token |
+| `require_role(*roles)` | Dependency factory for RBAC (e.g., admin-only) |
 
-**Architecture:** `MLPClassifier(hidden_layer_sizes=(64, 32, 16), max_iter=500, learning_rate_init=0.001)`
-
-### `federated_train.py` — Federated Learning Training (176 lines)
-**Purpose:** Runs federated learning with both MLP and KAN architectures.
-
-**Functions:**
-
-| Function | Description |
-|----------|-------------|
-| `federated_averaging(global_model, local_models)` | Averages state_dict weights across all local models (FedAvg) |
-| `train_mlp_local(model, train_loader, epochs, lr)` | Trains MLP locally with Adam optimizer and BCE loss |
-| `train_kan_local(model, dataset, epochs)` | Trains KAN locally using LBFGS optimizer and MSE loss |
-| `main()` | Orchestrates 3 federated rounds with 5 banks, saves all models |
-
-**Federated Parameters:**
-- Communication rounds: 3
-- Local epochs per round: 2
-- MLP optimizer: Adam (lr=0.001)
-- KAN optimizer: LBFGS
-- KAN architecture: width=[23, 5, 1], grid=5, k=3
+### `backend/models/schemas.py` — Pydantic Schemas
+All request/response models: `TokenRequest`, `TokenResponse`, `UserCreate`, `PredictionRequest`, `PredictionResponse`, `MessageCreate`, `MessageResponse`, `XAIResponse`, `BankMetrics`, etc.
 
 ---
 
-## 📊 Data Files
+## 🌸 Federated Learning Files
 
-| File | Description |
-|------|-------------|
-| `Bank{A-E}_data.csv` | 6,000 rows × 24 columns (23 features + 1 target) |
-| `feature_names.json` | Array of 23 feature names used by models |
-| `model_config.json` | `{"mode": "pytorch_fl_kan"}` — tells app.py which model type to load |
-| `all_bank_metrics.json` | Array of 5 objects with train/test accuracy, AUC, precision, recall, F1 |
-| `Bank{A-E}_metrics.json` | Individual bank metrics |
+### `federated/flower_server.py`
+**Purpose:** Flower aggregation server using FedAvg strategy over gRPC.
+
+**Config:** Reads from `configs/network_config.yaml` (rounds, min_clients, fraction_fit).
+
+### `federated/flower_client.py`
+**Purpose:** Per-bank Flower NumPy client. Each bank PC runs this.
+
+**CLI Args:** `--bank A`, `--server 192.168.x.x:8080`, `--epochs 2`
+
+**Class:** `BankClient(fl.client.NumPyClient)` with `get_parameters`, `set_parameters`, `fit`, `evaluate`.
+
+---
+
+## 🧪 Test Files
+
+| File | Tests | Description |
+|------|-------|-------------|
+| `conftest.py` | Fixtures | Async client, DB setup, sample features |
+| `test_api.py` | 8 tests | Health, banks, customers, auth, messages, history |
+| `test_prediction.py` | 7 tests | Valid, missing, empty, extra, zero, negative, extreme |
+| `test_scaling.py` | 6 tests | Scaler existence, features, shape, inverse, batch |
+| `test_fedavg.py` | 5 tests | Identical models, two-model mean, architecture, output, params |
+| `test_validation.py` | 7 tests | Response schemas, value ranges, error formats |
 
 ---
 
 ## 🚀 Deployment Architecture
 
-### Frontend (Static Files)
-Deploy to **Vercel**, **Netlify**, or **GitHub Pages**:
-- `index.html`, `styles.css`
-- `bank-dashboard.css`, `bank-shared.js`
-- `BankA-E_Interface.html`
+### Development (Current)
+```bash
+python run.py  # FastAPI + Uvicorn on port 8000 (serves frontend + API)
+```
 
-### Backend (Flask API)
-Deploy to **Render**, **Railway**, or **AWS**:
-- `app.py` (main server)
-- All `.pt`, `.pkl`, `.csv`, `.json` data files
-- `requirements.txt` for dependencies
+### Production
+```bash
+uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 4
+```
 
-**Note:** Update `API_URL` in `bank-shared.js` to point to the deployed backend URL instead of `localhost:5000`.
+### Flower FL (LAN)
+```bash
+# Server:
+python federated/flower_server.py
+
+# Clients:
+python federated/flower_client.py --bank A --server 192.168.x.x:8080
+```
+
+**Note:** Update `API_URL` in `frontend/js/bank-shared.js` when deploying to a remote server.

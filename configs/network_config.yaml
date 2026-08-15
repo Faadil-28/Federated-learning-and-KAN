@@ -1,0 +1,17 @@
+# Flower Federated Learning Network Configuration
+# All communication stays on local LAN — no cloud costs
+
+server_address: "0.0.0.0:8080"    # Flower gRPC server bind address
+num_rounds: 3                      # Number of FL communication rounds
+min_clients: 2                     # Minimum clients required to start
+fraction_fit: 1.0                  # Fraction of clients for training
+fraction_evaluate: 1.0             # Fraction of clients for evaluation
+
+# Client settings
+local_epochs: 2                    # Training epochs per round per client
+batch_size: 32                     # Training batch size
+learning_rate: 0.001               # Adam optimizer LR
+
+# Network
+# Server PC: Run `python federated/flower_server.py`
+# Client PCs: Run `python federated/flower_client.py --bank A --server 192.168.x.x:8080`

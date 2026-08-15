@@ -21,6 +21,21 @@ Banks are legally and ethically prohibited from sharing customer financial data 
 - **Collective intelligence** — models benefit from patterns across all 30,000 customers
 - **Regulatory safety** — no data breach risk from centralized storage
 
+### How Our System Implements FL
+
+In **v3.0**, we use the **Flower (flwr)** framework for production-grade federated learning over LAN:
+
+```
+Server PC (flower_server.py)                  Client PCs (flower_client.py)
+┌────────────────────────┐                    ┌───────────────────┐
+│ FedAvg Strategy         │◄── gRPC :8080 ──►│ Bank A Client     │
+│ Configurable rounds     │                   │ Trains on 6K rows │
+│ Min clients: 2          │◄── gRPC ────────►│ Bank B Client     │
+│ Results → global model  │                   │ Trains on 6K rows │
+└────────────────────────┘◄── gRPC ────────►│ Bank C–E Clients  │
+                                              └───────────────────┘
+```
+
 ---
 
 ## 🏛️ System Architecture
@@ -28,7 +43,7 @@ Banks are legally and ethically prohibited from sharing customer financial data 
 ### The Federated Banking Network
 
 | Node / Interface | Theme | Customers | Specialty / Purpose |
-|------------------|-------|-----------|--------------------|
+|------------------|-------|-----------|---------------------|
 | **Global Bank** | Crimson (Rose Theme) | 19 (Demo List) | Aggregated search view across all databases |
 | Bank A | Blue (Global Finance) | 6,000 | Enterprise lending |
 | Bank B | Green (TrustBank) | 6,000 | Personal banking |
@@ -50,7 +65,7 @@ Banks are legally and ethically prohibited from sharing customer financial data 
        │    (NOT DATA!)     │    (NOT DATA!)     │
        ▼                    ▼                    ▼
     ┌────────────────────────────────────────────────┐
-    │         FEDERATED AVERAGING (FedAvg)           │
+    │     FLOWER SERVER — FedAvg over gRPC (:8080)  │
     │    Average all weights → Global Model          │
     └────────────────────────────────────────────────┘
                          │
@@ -120,31 +135,23 @@ Input(23) → KAN Layer [23→5] with B-spline(grid=5, k=3)
 ### Why KAN is More Efficient and Reliable Than MLP
 
 #### 1. **Learnable Activation Functions**
-- **MLP:** Uses fixed ReLU (`max(0, x)`) — the same function everywhere, regardless of the data pattern
-- **KAN:** Each edge learns its OWN unique function using B-splines — the network adapts its mathematical behavior to match the exact patterns in credit data
+- **MLP:** Uses fixed ReLU (`max(0, x)`) — the same function everywhere
+- **KAN:** Each edge learns its OWN unique function using B-splines — adapts to exact patterns in credit data
 
 #### 2. **Mathematical Foundation**
-- **MLP** relies on the Universal Approximation Theorem (can approximate any function with enough neurons)
-- **KAN** relies on the **Kolmogorov-Arnold Representation Theorem** which states: *any multivariate continuous function can be represented as a composition of continuous functions of a single variable*
-- This means KAN can theoretically represent ANY credit risk function with just 2 layers, while MLP may need many more
+- **MLP** relies on the Universal Approximation Theorem
+- **KAN** relies on the **Kolmogorov-Arnold Representation Theorem**: *any multivariate continuous function can be represented as a composition of continuous functions of a single variable*
+- KAN can theoretically represent ANY credit risk function with just 2 layers
 
-#### 3. **Feature Interaction Capture**
-Credit risk depends on complex interactions (e.g., "high credit limit + late payments + young age" = very different risk than any factor alone):
-- **MLP:** Captures interactions through layer stacking — requires deep networks
-- **KAN:** Captures interactions through edge-specific B-splines — each edge can model the exact non-linear relationship between features
+#### 3. **Interpretability**
+- **MLP:** A "black box" — cannot explain WHY a customer was rejected
+- **KAN:** You can visualize each B-spline function to see exactly HOW each feature contributes to the prediction
 
-#### 4. **Interpretability**
-- **MLP:** A "black box" — you cannot explain WHY a customer was rejected
-- **KAN:** You can visualize each B-spline function to see exactly HOW each feature contributes to the prediction. This is critical for banking regulations that require explainability (e.g., EU AI Act)
-
-#### 5. **Parameter Efficiency in Federated Context**
-In federated learning, model weights are transmitted between banks:
-- Fewer effective parameters = faster communication rounds
-- KAN achieves comparable or better accuracy with architecturally simpler networks (only 2 KAN layers vs 4 MLP layers)
-
-#### 6. **Generalization**
-- MLP tends to overfit to training data patterns
-- KAN's B-spline basis provides built-in regularization through the grid structure, leading to better generalization on unseen data
+#### 4. **Explainability (v3.0 — SHAP Integration)**
+In v3.0, we've added **SHAP (SHapley Additive exPlanations)** to provide per-prediction feature importance:
+- API endpoint: `POST /api/explain/{bank_id}`
+- Returns top 10 features with their contribution direction (increases/decreases/neutral risk)
+- Uses KernelExplainer for sklearn and permutation importance for PyTorch
 
 ### Summary Comparison Table
 
@@ -172,13 +179,19 @@ The probability that a customer will **default** (fail to pay) on their credit n
 - **66–100% (High Risk):** Strong default patterns identified 🚨
 
 ### Confidence (0%–100%)
-How far the model's prediction is from the 50% "unsure" line:
-- **Risk Score = 95%** → Confidence = 90% (very sure about default)
-- **Risk Score = 51%** → Confidence = 2% (barely leaning toward default)
+How far the model's prediction is from the 50% "unsure" line.
 
 ### Eligibility
 - **✅ Eligible:** Predicted NOT to default — safe for loans/credit increases
 - **❌ Not Eligible:** Predicted to default based on payment history and debt levels
+
+### Expanded Metrics (v3.0)
+Each prediction now also includes:
+- **Accuracy**: Overall correctness of the model
+- **Precision**: Of predicted defaults, how many actually defaulted
+- **Recall**: Of actual defaults, how many were correctly predicted
+- **F1-Score**: Harmonic mean of precision and recall
+- **ROC-AUC**: Area under the receiver operating characteristic curve
 
 ---
 
@@ -191,9 +204,9 @@ How far the model's prediction is from the 50% "unsure" line:
 - Any personally identifiable information (PII)
 
 ### ✅ Shared Between Banks (Safe)
-- **Model weights/gradients:** Mathematical numbers representing learned patterns
+- **Model weights/gradients:** Mathematical numbers representing learned patterns (via Flower gRPC)
 - **Global aggregated model:** The FedAvg result that all banks receive
-- **Single-customer feature vectors:** Only during a prediction request (the 23 numerical features of the one customer being evaluated)
+- **Single-customer feature vectors:** Only during a prediction request (the 23 numerical features)
 
 ---
 
@@ -217,11 +230,11 @@ How far the model's prediction is from the 50% "unsure" line:
 
 ## 🔄 The FedAvg Algorithm
 
+### Manual Implementation (v1.0–v2.1)
 ```python
 def federated_averaging(global_model, local_models):
     global_dict = global_model.state_dict()
     for key in global_dict.keys():
-        # Average weights from all local models
         global_dict[key] = torch.stack(
             [local.state_dict()[key].float() for local in local_models]
         ).mean(dim=0)
@@ -229,12 +242,21 @@ def federated_averaging(global_model, local_models):
     return global_model
 ```
 
-This runs for **3 communication rounds**, with each bank training for **2 local epochs** per round. After each round:
-1. All 5 banks train their local MLP and KAN
-2. Weights are sent to the coordinator
-3. Weights are averaged
-4. The improved global model is sent back
+### Flower Implementation (v3.0)
+```python
+# federated/flower_server.py
+strategy = fl.server.strategy.FedAvg(
+    fraction_fit=1.0,
+    min_fit_clients=2,
+    min_available_clients=2,
+)
+fl.server.start_server(
+    server_address="0.0.0.0:8080",
+    config=fl.server.ServerConfig(num_rounds=3),
+    strategy=strategy,
+)
+```
 
 ---
 
-**Summary:** This system proves that federated learning with KAN architecture provides a superior, privacy-preserving approach to credit risk assessment compared to traditional centralized MLP systems.
+**Summary:** This system proves that federated learning with KAN architecture provides a superior, privacy-preserving approach to credit risk assessment compared to traditional centralized MLP systems — now powered by production-grade FastAPI, Flower FL, JWT auth, and SHAP explainability.

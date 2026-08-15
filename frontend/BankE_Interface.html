@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank E — InnoBank Innovation | FedBankAI</title>
+    <meta name="description" content="Bank E innovation dashboard for federated credit risk assessment with KAN.">
+    <link rel="stylesheet" href="css/bank-dashboard.css">
+    <style>
+        :root { --bank-accent: #06b6d4; --bank-gradient: linear-gradient(135deg, #0891b2, #06b6d4); }
+        body { background: linear-gradient(135deg, #0a0e1a 0%, #083344 50%, #0f172a 100%); }
+        .login-container::before { background: rgba(6,182,212,0.35); }
+        .login-container::after { background: rgba(8,145,178,0.25); }
+        .login-header .bank-name { color: var(--bank-accent); }
+        .login-btn { background: var(--bank-gradient); }
+        .dash-nav { background: rgba(10,14,26,0.8); }
+        .dash-nav .brand-icon { background: var(--bank-gradient); }
+        .search-btn { background: var(--bank-gradient); }
+        .check-btn { background: var(--bank-gradient); }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container" style="display:flex">
+        <div class="login-box">
+            <div class="login-header"><div class="bank-logo">🚀</div><div class="bank-name">Bank E</div><div class="bank-tagline">Innovation in Banking</div></div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group"><label for="username">Username</label><input type="text" id="username" placeholder="Enter username" required></div>
+                <div class="form-group"><label for="password">Password</label><input type="password" id="password" placeholder="Enter password" required></div>
+                <button type="submit" class="login-btn">Secure Login →</button>
+                <div id="errorMsg" class="error-msg"></div>
+            </form>
+            <a href="index.html" class="back-link">← Back to All Banks</a>
+        </div>
+    </div>
+    <div id="dashboard" class="dashboard">
+        <nav class="dash-nav"><div class="nav-brand"><div class="brand-icon">🚀</div><span>Bank E <span style="color:var(--text-muted);font-weight:400;">— InnoBank</span></span></div>            <div class="nav-info">
+                <a href="index.html" style="color:var(--text-muted);text-decoration:none;font-size:14px;font-weight:600;margin-right:16px;">← Back to Hub</a>
+                <div class="nav-status"><div class="dot"></div> Connected</div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div></nav>
+        <main class="dash-main">
+            <h1>Smart Credit Evaluation</h1>
+            <p class="page-subtitle">Search customers and evaluate eligibility across the federated banking network</p>
+            <div class="search-card"><h3><span class="icon">🔍</span> Search Customer</h3><div class="search-grid"><input type="text" id="customerName" placeholder="Enter customer name..."><input type="text" id="customerEmail" placeholder="Email (optional)"><button class="search-btn" onclick="searchCustomer()">Search</button></div></div>
+            <div id="customerInfo" class="customer-card"></div>
+            <div id="notFound" class="not-found-msg">No customer found in Bank E's database</div>
+            <button id="checkEligibilityBtn" class="check-btn" onclick="checkCrossEligibility()">⚡ Check Eligibility Across All Banks</button>
+            <div id="eligibilityResults" class="results-panel"></div>
+            <div id="loadingDiv" class="loading-overlay"><div class="spinner"></div><p>Evaluating across federated network...</p></div>
+        </main>
+    </div>
+    <script>
+        const bankCustomers = [
+            { id: 1, name: 'Jennifer Brown', email: 'jennifer.b@email.com', SEX: 2, LIMIT_BAL: 62000, AGE: 34, EDUCATION: 2, MARRIAGE: 0, PAY_1: -1, PAY_2: -1, PAY_3: 0, PAY_4: 0, PAY_5: 0, PAY_6: 0, BILL_AMT1: 4500, BILL_AMT2: 4300, BILL_AMT3: 4100, BILL_AMT4: 3900, BILL_AMT5: 3700, BILL_AMT6: 3500, PAY_AMT1: 4500, PAY_AMT2: 4300, PAY_AMT3: 4100, PAY_AMT4: 3900, PAY_AMT5: 3700, PAY_AMT6: 3500 },
+            { id: 2, name: 'George Harris', email: 'george.h@email.com', SEX: 1, LIMIT_BAL: 78000, AGE: 46, EDUCATION: 1, MARRIAGE: 1, PAY_1: 0, PAY_2: 0, PAY_3: 0, PAY_4: 0, PAY_5: -1, PAY_6: -1, BILL_AMT1: 6500, BILL_AMT2: 6300, BILL_AMT3: 6100, BILL_AMT4: 5900, BILL_AMT5: 5700, BILL_AMT6: 5500, PAY_AMT1: 6500, PAY_AMT2: 6300, PAY_AMT3: 6100, PAY_AMT4: 5900, PAY_AMT5: 5700, PAY_AMT6: 5500 }
+        ];
+    </script>
+    <script src="js/bank-shared.js"></script>
+</body>
+</html>
+

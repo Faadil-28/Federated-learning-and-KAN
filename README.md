@@ -1,8 +1,8 @@
 # 🏦 FedBankAI — Federated Credit Risk Intelligence Network
 
-A **federated learning system** that compares **MLP** (Multi-Layer Perceptron) and **KAN** (Kolmogorov-Arnold Network) architectures for credit default prediction across 5 independent banks — **plus a unified Global Bank** that combines customer databases without sharing raw data.
+A **production-grade federated learning system** that compares **MLP** (Multi-Layer Perceptron) and **KAN** (Kolmogorov-Arnold Network) architectures for credit default prediction across 5 independent banks — powered by **FastAPI**, **Flower FL**, **JWT authentication**, **SHAP explainability**, and a unified Global Bank dashboard.
 
-![Status](https://img.shields.io/badge/Status-Active-brightgreen) ![Banks](https://img.shields.io/badge/Banks-5%20%2B%20Global-blue) ![Models](https://img.shields.io/badge/Models-12-violet) ![Records](https://img.shields.io/badge/Records-30K+-orange)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen) ![Banks](https://img.shields.io/badge/Banks-5%20%2B%20Global-blue) ![Models](https://img.shields.io/badge/Models-12-violet) ![Records](https://img.shields.io/badge/Records-30K+-orange) ![Backend](https://img.shields.io/badge/Backend-FastAPI-009688) ![FL](https://img.shields.io/badge/Federated-Flower-FF6F00)
 
 ---
 
@@ -25,20 +25,25 @@ See [Explain.md](Explain.md) for the complete proof and technical deep-dive.
 ## ✨ Features
 
 - 🏦 **5 Independent Banks** — Each with unique branding, 6,000 customers, and local models
-- 🌐 **Unified Global Bank** — Browse and search combined demo customers across all 5 bank networks in one dashboard
+- 🌐 **Unified Global Bank** — Browse and search combined demo customers across all 5 bank networks
 - 🧠 **12 AI Models** — 5 local MLPs + 5 local KANs + 1 global MLP + 1 global KAN
 - 🔒 **Privacy-Preserving** — Raw data never leaves the bank; only model weights are shared
-- 🌐 **Federated Averaging (FedAvg)** — Aggregates knowledge from all banks
-- 📊 **Cross-Bank Evaluation** — Check any customer's eligibility across all 5 banks simultaneously
+- 🌸 **Flower Federated Learning** — Production-grade FL over LAN via gRPC (replaces custom FedAvg scripts)
+- ⚡ **FastAPI Backend** — Async API with auto-generated Swagger docs, Pydantic validation
+- 🔐 **JWT Authentication & RBAC** — Admin, Bank User, and Global Analyst roles with bcrypt hashing
+- 💬 **Customer Messaging** — Template-based risk notifications stored in SQLite
+- 🔎 **Explainable AI (XAI)** — SHAP and permutation importance for per-prediction explanations
+- 📊 **Model Comparison Dashboard** — Interactive Chart.js charts comparing MLP vs KAN metrics
+- 📈 **Prediction History** — All predictions auto-logged to SQLite with timestamps
+- ✅ **Automated Testing** — 5 pytest test files covering API, predictions, scaling, FedAvg, and validation
 - 🎨 **Premium Dark UI** — Glassmorphism, animations, responsive design
-- 🚀 **Deployment-Ready** — Static frontend + Flask API backend
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.10+
 - pip
 
 ### 1. Install Dependencies
@@ -48,22 +53,29 @@ pip install -r requirements.txt
 
 ### 2. Start the Backend
 ```bash
-python app.py
+python run.py
 ```
-The Flask API will start on `http://localhost:5000`.
+FastAPI launches on `http://localhost:8000` — frontend, API, and Swagger docs all served from one process.
 
-### 3. Open the Frontend
-Open `index.html` in your browser (or use a live server like VS Code Live Server).
+### 3. Open the Application
+| URL | What You'll See |
+|-----|-----------------|
+| `http://localhost:8000` | Landing page with bank selection |
+| `http://localhost:8000/docs` | Swagger API documentation |
+| `http://localhost:8000/dashboard.html` | MLP vs KAN comparison charts |
+| `http://localhost:8000/messages.html` | Customer messaging system |
 
-### 4. Explore
-1. Click any bank card or the **Global Bank** card to enter the bank's interface
-2. Login with any username/password (demo mode)
-3. Search for a customer by name
-4. Click "Check Eligibility" to see cross-bank predictions
+### 4. Default Login Credentials
+| Username | Password | Role |
+|----------|----------|------|
+| admin | admin123 | Admin |
+| analyst | analyst123 | Global Analyst |
+| banka | banka123 | Bank A User |
+| bankb–banke | bank{x}123 | Bank B–E Users |
 
 ### Sample Customers to Try
 | Bank / Dashboard | Customer Name |
-|------------------|--------------|
+|------------------|--------------| 
 | **Global Bank** | *Any of the customers listed below* |
 | Bank A | John Smith, Sarah Johnson, Michael Brown, Emily Davis |
 | Bank B | Alice Johnson, Thomas Wright, Victoria Lopez |
@@ -76,64 +88,90 @@ Open `index.html` in your browser (or use a live server like VS Code Live Server
 ## 🏗️ Architecture
 
 ```
-Frontend (Static HTML/CSS/JS)                 Backend (Flask API)
-┌──────────────────────────┐                  ┌──────────────────┐
-│  index.html              │                  │  app.py          │
-│  GlobalBank_Interface    │───── API ───────▶│  /api/predict    │
-│  BankA_Interface         │  (fetch POST)    │  /api/banks      │
-│  BankB_Interface         │                  │  /api/bank-metrics│
-│  BankC_Interface         │                  │                  │
-│  BankD_Interface         │                  │  Models:         │
-│  BankE_Interface         │                  │  - 5 Local MLPs  │
-│                          │                  │  - 5 Local KANs  │
-│  Shared:                 │                  │  - 1 Global MLP  │
-│  - styles.css            │                  │  - 1 Global KAN  │
-│  - bank-dashboard.css    │                  └──────────────────┘
-│  - bank-shared.js        │
-└──────────────────────────┘
+Frontend (Served by FastAPI)              Backend (FastAPI + Flower)
+┌──────────────────────────┐             ┌─────────────────────────────┐
+│  frontend/               │             │  backend/main.py            │
+│  ├── index.html          │── API ─────▶│  ├── /api/predict           │
+│  ├── dashboard.html      │ (fetch)     │  ├── /api/banks             │
+│  ├── messages.html       │             │  ├── /api/auth/login        │
+│  ├── GlobalBank_Interface│             │  ├── /api/messages          │
+│  ├── Bank{A-E}_Interface │             │  ├── /api/explain/{bank}    │
+│  ├── css/ & js/          │             │  ├── /api/predictions/history│
+│  └── (auto-served)       │             │  └── /docs (Swagger)        │
+└──────────────────────────┘             ├─────────────────────────────┤
+                                         │  Models:                    │
+    Flower FL (LAN gRPC :8080)           │  - 5 Local MLPs + 5 KANs   │
+    ┌──────────────────────┐             │  - 1 Global MLP + 1 KAN    │
+    │ federated/           │             │  Auth: JWT + bcrypt         │
+    │ ├── flower_server.py │◄────────────│  DB: SQLite (fedbank.db)    │
+    │ └── flower_client.py │             │  XAI: SHAP + Permutation   │
+    └──────────────────────┘             └─────────────────────────────┘
 ```
-
----
-
-## 📦 Deployment
-
-### Frontend → Vercel / Netlify / GitHub Pages
-Upload all `.html`, `.css`, and `.js` files as static assets.
-
-### Backend → Render / Railway / AWS
-1. Set the start command to `python app.py`
-2. Include all `.pt`, `.pkl`, `.csv`, and `.json` files
-3. Update `API_URL` in `bank-shared.js` to point to the deployed backend URL
 
 ---
 
 ## 📁 Project Structure
 
+```
+federated-banking/
+├── backend/               # FastAPI backend (routes, auth, services, schemas)
+│   ├── main.py            # App entry point with lifespan events
+│   ├── config.py          # Centralized configuration
+│   ├── database.py        # SQLAlchemy models (Users, PredictionLog, Messages)
+│   ├── auth/              # JWT auth, bcrypt, RBAC dependencies
+│   ├── routes/            # API route modules (banks, predictions, metrics, messages, xai)
+│   ├── services/          # Model service (loading, inference), XAI service (SHAP)
+│   └── models/            # Pydantic request/response schemas
+├── federated/             # Flower FL server + client
+├── ml/                    # MLP model class
+├── frontend/              # Static HTML/CSS/JS (served by FastAPI)
+├── data/                  # Bank CSVs + feature_names.json
+├── models/                # .pkl, .pt weights + metrics JSONs
+├── tests/                 # pytest suite (5 test files)
+├── configs/               # model_config.json + network_config.yaml
+├── run.py                 # Entry point: python run.py
+└── requirements.txt       # Updated dependencies
+```
+
 See [Structure.md](Structure.md) for complete code documentation with function tables and data flow diagrams.
 
-## 📋 Changelog
+---
 
-See [Changes.md](Changes.md) for detailed change history.
+## 📦 Deployment
 
-## 📖 Technical Explanation
+### Single-Process (Development)
+```bash
+python run.py  # Serves frontend + API on port 8000
+```
 
-See [Explain.md](Explain.md) for:
-- How federated learning works
-- Global vs Local model differences
-- Complete MLP vs KAN comparison and proof
-- Privacy mechanisms
-- FedAvg algorithm details
+### Production
+```bash
+uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 4
+```
+
+### Flower FL (LAN Deployment)
+```bash
+# Server PC:
+python federated/flower_server.py
+
+# Client PCs (one per bank):
+python federated/flower_client.py --bank A --server 192.168.x.x:8080
+```
 
 ---
 
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | HTML5, CSS3 (Glassmorphism), Vanilla JS |
-| Backend | Flask, Flask-CORS |
-| ML Models | PyTorch (MLP, KAN), scikit-learn |
-| Federated Learning | Custom FedAvg implementation |
+|-------|-----------| 
+| Backend | **FastAPI**, Uvicorn, Pydantic v2 |
+| Auth | **JWT** (python-jose), **bcrypt** |
+| Database | **SQLite** + SQLAlchemy (async) |
+| ML Models | **PyTorch** (MLP, KAN), scikit-learn |
+| Federated Learning | **Flower (flwr)** with FedAvg over gRPC |
+| XAI | **SHAP**, Permutation Importance |
+| Frontend | HTML5, CSS3 (Glassmorphism), Vanilla JS, Chart.js |
+| Testing | **pytest**, pytest-asyncio, httpx |
 | KAN Library | pykan |
 | Data | UCI Credit Card Default Dataset |
 
@@ -148,6 +186,26 @@ See [Explain.md](Explain.md) for:
 | Bank C | 79.9% | 0.757 | 64.5% | 0.479 |
 | Bank D | 82.5% | 0.758 | 60.9% | 0.475 |
 | Bank E | 81.8% | 0.725 | 60.7% | 0.476 |
+
+---
+
+## 🧪 Running Tests
+
+```bash
+pytest tests/ -v
+```
+
+5 test files covering: API endpoints, prediction edge cases, scaler correctness, FedAvg math, and response schema validation.
+
+---
+
+## 📋 Changelog
+
+See [Changes.md](Changes.md) for detailed change history.
+
+## 📖 Technical Explanation
+
+See [Explain.md](Explain.md) for federated learning mechanics, MLP vs KAN proof, and privacy architecture.
 
 ---
 

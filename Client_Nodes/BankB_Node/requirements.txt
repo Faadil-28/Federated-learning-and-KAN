@@ -1,0 +1,39 @@
+# ── Core Backend ──
+fastapi
+uvicorn[standard]
+pydantic>=2.0
+
+# ── Authentication ──
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+
+# ── Database ──
+sqlalchemy[asyncio]
+aiosqlite
+
+# ── ML / Deep Learning ──
+torch
+pykan
+scikit-learn
+pandas
+numpy
+
+# ── Explainable AI ──
+shap
+
+# ── Federated Learning ──
+flwr>=1.5
+
+# ── Visualization ──
+matplotlib
+
+# ── Testing ──
+pytest
+pytest-asyncio
+httpx
+
+# ── Utilities ──
+pyyaml
+tqdm
+setuptools

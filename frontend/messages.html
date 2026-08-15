@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Messages | FedBankAI</title>
+    <meta name="description" content="Send and manage secure messages to banking customers.">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .msg-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 32px 0; }
+        .msg-card {
+            background: var(--bg-glass); backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass); border-radius: var(--radius-lg);
+            padding: 28px; transition: var(--transition);
+        }
+        .msg-card:hover { border-color: rgba(255,255,255,0.12); }
+        .msg-card h3 { font-size: 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .form-row { margin-bottom: 16px; }
+        .form-row label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .form-row input, .form-row select, .form-row textarea {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm); background: rgba(0,0,0,0.3); color: var(--text-primary);
+            font-size: 14px; font-family: 'Inter', sans-serif; transition: var(--transition);
+        }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+            outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .form-row textarea { min-height: 120px; resize: vertical; }
+        .send-btn {
+            width: 100%; padding: 12px; border: none; border-radius: var(--radius-sm);
+            background: var(--gradient-blue); color: white; font-weight: 700; font-size: 14px;
+            cursor: pointer; transition: var(--transition); letter-spacing: 0.5px;
+        }
+        .send-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .template-btn {
+            padding: 8px 14px; border: 1px solid var(--border-glass); border-radius: var(--radius-sm);
+            background: var(--bg-glass); color: var(--text-secondary); font-size: 12px;
+            cursor: pointer; transition: var(--transition); margin: 4px;
+        }
+        .template-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .msg-list { max-height: 600px; overflow-y: auto; }
+        .msg-item {
+            padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.04);
+            transition: var(--transition);
+        }
+        .msg-item:hover { background: rgba(255,255,255,0.02); }
+        .msg-item .msg-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .msg-item .msg-subject { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+        .msg-item .msg-meta { font-size: 11px; color: var(--text-muted); }
+        .msg-item .msg-body { font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+            white-space: pre-wrap; margin-top: 8px; }
+        .msg-item .risk-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 100px;
+            font-size: 10px; font-weight: 700;
+        }
+        .risk-tag.low { background: rgba(16,185,129,0.15); color: #10b981; }
+        .risk-tag.medium { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .risk-tag.high { background: rgba(244,63,94,0.15); color: #f43f5e; }
+        .full-width { grid-column: 1 / -1; }
+        .back-nav { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-blue);
+            text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 24px; }
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; padding: 14px 24px;
+            background: rgba(16,185,129,0.9); color: white; border-radius: var(--radius-sm);
+            font-size: 14px; font-weight: 600; opacity: 0; transition: opacity 0.3s;
+            z-index: 1000; backdrop-filter: blur(10px);
+        }
+        .toast.show { opacity: 1; }
+        @media (max-width: 768px) { .msg-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="particles-bg">
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <nav class="top-nav">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">🏦</div>
+                <span>FedBank<span style="color:var(--accent-blue)">AI</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Banks</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="messages.html" class="nav-link active">Messages</a>
+            </div>
+        </nav>
+
+        <a href="index.html" class="back-nav">← Back to Banks Hub</a>
+
+        <section class="hero" style="padding:30px 0 20px;">
+            <div class="hero-badge"><div class="pulse-dot"></div>Secure Messaging</div>
+            <h1 style="font-size:36px;">Customer<br><span class="accent">Communications</span></h1>
+            <p class="subtitle" style="font-size:15px;">
+                Send personalized risk-based messages to customers. Auto-generate from model predictions.
+            </p>
+        </section>
+
+        <div class="msg-layout">
+            <!-- Compose -->
+            <div class="msg-card">
+                <h3>✉️ Compose Message</h3>
+                <div style="margin-bottom:16px;">
+                    <label style="font-size:11px;color:var(--text-muted);margin-bottom:8px;display:block;">Quick Templates</label>
+                    <button class="template-btn" onclick="useTemplate('high_risk_alert')">⚠️ High Risk Alert</button>
+                    <button class="template-btn" onclick="useTemplate('credit_increase')">🎉 Credit Increase</button>
+                    <button class="template-btn" onclick="useTemplate('payment_reminder')">📋 Payment Reminder</button>
+                </div>
+                <div class="form-row">
+                    <label>Customer Name</label>
+                    <input type="text" id="msgCustomer" placeholder="e.g. John Smith">
+                </div>
+                <div class="form-row">
+                    <label>Bank</label>
+                    <select id="msgBank">
+                        <option value="A">Bank A</option><option value="B">Bank B</option>
+                        <option value="C">Bank C</option><option value="D">Bank D</option>
+                        <option value="E">Bank E</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Subject</label>
+                    <input type="text" id="msgSubject" placeholder="Message subject...">
+                </div>
+                <div class="form-row">
+                    <label>Message Body</label>
+                    <textarea id="msgBody" placeholder="Type your message..."></textarea>
+                </div>
+                <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div>
+                        <label>Risk Level</label>
+                        <select id="msgRisk">
+                            <option value="Low Risk">Low Risk</option>
+                            <option value="Medium Risk">Medium Risk</option>
+                            <option value="High Risk">High Risk</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Model Source</label>
+                        <select id="msgModel">
+                            <option value="GLOBAL (FedAvg KAN)">Global KAN</option>
+                            <option value="GLOBAL (FedAvg MLP)">Global MLP</option>
+                            <option value="local_mlp">Local MLP</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="send-btn" onclick="sendMessage()">📤 Send Message</button>
+            </div>
+
+            <!-- Message History -->
+            <div class="msg-card">
+                <h3>📨 Message History</h3>
+                <div class="form-row" style="margin-bottom:12px;">
+                    <select id="historyFilter" onchange="loadMessages()" style="width:100%;">
+                        <option value="">All Banks</option>
+                        <option value="A">Bank A</option><option value="B">Bank B</option>
+                        <option value="C">Bank C</option><option value="D">Bank D</option>
+                        <option value="E">Bank E</option>
+                    </select>
+                </div>
+                <div class="msg-list" id="messageList">
+                    <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:40px 0;">
+                        Loading messages...
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>🏦 FedBankAI — Customer Messaging System</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+    const API_URL = '/api';
+
+    const TEMPLATES = {
+        high_risk_alert: {
+            subject: '⚠️ Credit Risk Alert — Immediate Attention Required',
+            body: 'Dear {name},\n\nOur risk assessment models have identified elevated default risk on your credit profile. We recommend reviewing your payment schedule and contacting your branch manager for assistance.\n\nSincerely,\nRisk Management Team',
+        },
+        credit_increase: {
+            subject: '🎉 Congratulations! You May Qualify for a Credit Increase',
+            body: 'Dear {name},\n\nBased on your excellent payment history and low risk profile, you may be eligible for a credit limit increase. Visit your nearest branch or apply online.\n\nBest regards,\nCustomer Relations',
+        },
+        payment_reminder: {
+            subject: '📋 Friendly Payment Reminder',
+            body: 'Dear {name},\n\nThis is a friendly reminder regarding your upcoming payment obligations. Please ensure timely payments to maintain your credit standing.\n\nThank you,\nCollections Department',
+        },
+    };
+
+    function useTemplate(key) {
+        const t = TEMPLATES[key];
+        const name = document.getElementById('msgCustomer').value || '{Customer}';
+        document.getElementById('msgSubject').value = t.subject;
+        document.getElementById('msgBody').value = t.body.replace(/{name}/g, name);
+        if (key === 'high_risk_alert') document.getElementById('msgRisk').value = 'High Risk';
+        else if (key === 'credit_increase') document.getElementById('msgRisk').value = 'Low Risk';
+        else document.getElementById('msgRisk').value = 'Medium Risk';
+    }
+
+    async function sendMessage() {
+        const token = localStorage.getItem('token');
+        if (!token) { 
+            alert('Not logged in!');
+            window.location.href = 'index.html'; 
+            return; 
+        }
+
+        const payload = {
+            customer_name: document.getElementById('msgCustomer').value,
+            bank_id: document.getElementById('msgBank').value,
+            subject: document.getElementById('msgSubject').value,
+            body: document.getElementById('msgBody').value,
+            risk_level: document.getElementById('msgRisk').value,
+            model_source: document.getElementById('msgModel').value,
+        };
+        if (!payload.customer_name || !payload.subject || !payload.body) {
+            showToast('Please fill in all required fields', true);
+            return;
+        }
+        try {
+            const resp = await fetch(`${API_URL}/messages`, {
+                method: 'POST', 
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    'ngrok-skip-browser-warning': 'true'
+                },
+                body: JSON.stringify(payload),
+            });
+            if (resp.ok) {
+                showToast('✅ Message sent successfully!');
+                document.getElementById('msgSubject').value = '';
+                document.getElementById('msgBody').value = '';
+                loadMessages();
+            } else { showToast('❌ Failed to send message', true); }
+        } catch(e) { showToast('❌ Error: ' + e.message, true); }
+    }
+
+    async function loadMessages() {
+        const token = localStorage.getItem('token');
+        if (!token) { 
+            alert('Not logged in!');
+            window.location.href = 'index.html'; 
+            return; 
+        }
+
+        const bankF = document.getElementById('historyFilter').value;
+        const url = bankF ? `${API_URL}/messages?bank_id=${bankF}` : `${API_URL}/messages`;
+        try {
+            const resp = await fetch(url, {
+                headers: { 
+                    'Authorization': `Bearer ${token}`,
+                    'ngrok-skip-browser-warning': 'true'
+                }
+            });
+            if (resp.status === 401 || resp.status === 403) {
+                alert('Session expired or unauthorized (Code: ' + resp.status + '). Please log in again.');
+                localStorage.clear();
+                window.location.href = 'index.html';
+                return;
+            }
+            const messages = await resp.json();
+            const list = document.getElementById('messageList');
+            if (messages.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:40px 0;">No messages yet. Send your first message!</p>';
+                return;
+            }
+            list.innerHTML = messages.map(m => {
+                const riskClass = (m.risk_level||'').toLowerCase().includes('high') ? 'high' :
+                    (m.risk_level||'').toLowerCase().includes('medium') ? 'medium' : 'low';
+                const time = new Date(m.sent_at).toLocaleString();
+                return `<div class="msg-item">
+                    <div class="msg-header">
+                        <span class="msg-subject">${m.subject}</span>
+                        <span class="risk-tag ${riskClass}">${m.risk_level || 'N/A'}</span>
+                    </div>
+                    <div class="msg-meta">To: ${m.customer_name} • Bank ${m.bank_id} • ${time}</div>
+                    <div class="msg-body">${m.body}</div>
+                </div>`;
+            }).join('');
+        } catch(e) {
+            document.getElementById('messageList').innerHTML =
+                '<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:40px 0;">Unable to load messages. Is the backend running?</p>';
+        }
+    }
+
+    function showToast(msg, isError = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.background = isError ? 'rgba(244,63,94,0.9)' : 'rgba(16,185,129,0.9)';
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    loadMessages();
+    </script>
+</body>
+</html>
